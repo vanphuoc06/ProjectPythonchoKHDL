@@ -1,0 +1,4 @@
+id,name,sponsor,event,venue,place,keywords,language,date,location_type,currency,currency_symbol
+10,Grand Menu,Hotel Astor,DINNER,COMMERCIAL,"NEW YORK, NY",,,1905-04-12,,Dollars,$
+20,Steamship Card,Norddeutscher Lloyd,BREAKFAST,STEAMSHIP,EN ROUTE,,,1912-06-01,,Dollars,$
+30,Cafe Menu,Waldorf Astoria,LUNCH,HOTEL,"NEW YORK, NY",,,1955-08-20,,Dollars,$
