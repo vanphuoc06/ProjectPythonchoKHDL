@@ -1,0 +1,231 @@
+"""Doc, kiem tra va cung cap gia tri tu tep cau_hinh.yaml."""
+
+from __future__ import annotations
+
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Any
+
+import yaml
+
+from .lop_co_so import LoiCauHinhError
+
+NHOM_BAT_BUOC: tuple[str, ...] = (
+    "du_an",
+    "duong_dan",
+    "nap_du_lieu",
+    "lam_sach",
+    "phan_tich",
+    "bieu_do",
+)
+TEP_RAW_BAT_BUOC: tuple[str, ...] = ("menu", "menu_page", "dish", "menu_item")
+DUONG_DAN_DON: tuple[str, ...] = (
+    "thu_muc_raw",
+    "du_lieu_trung_gian",
+    "du_lieu_sach",
+    "thu_muc_hinh",
+    "thu_muc_bang",
+    "tep_tom_tat",
+    "tep_nhat_ky",
+)
+KIEU_GHEP_HOP_LE: frozenset[str] = frozenset({"inner", "left"})
+DPI_TOI_THIEU: int = 150
+
+
+class CauHinh:
+    """Giu noi dung cau_hinh.yaml da kiem tra va tra gia tri cho cac giai doan.
+
+    Tham so:
+        du_lieu: tu dien da doc tu YAML.
+        tep: duong dan tep YAML nguon, chi dung de ghi vao thong bao loi.
+
+    Tra ve:
+        Doi tuong CauHinh da kiem tra hop le.
+
+    Ngoai le:
+        LoiCauHinhError: khi thieu nhom khoa, sai kieu, duong dan tuyet doi hoac
+            gia tri ngoai mien cho phep.
+    """
+
+    def __init__(self, du_lieu: dict[str, Any], tep: str | Path | None = None) -> None:
+        """Luu cau hinh roi kiem tra toan bo nhom khoa va gia tri."""
+        self._du_lieu: dict[str, Any] = du_lieu
+        self._tep: str | None = str(tep) if tep is not None else None
+        self._kiem_tra_nhom()
+        self._kiem_tra_duong_dan()
+        self._kiem_tra_so()
+
+    @classmethod
+    def tu_tep(cls, duong_dan: str | Path = "cau_hinh.yaml") -> CauHinh:
+        """Doc tep YAML va tao doi tuong CauHinh.
+
+        Tham so:
+            duong_dan: duong dan toi tep YAML; duoc phep la duong dan tuyet doi
+                de caller chi dinh tep (vi du tep trong thu muc tam khi kiem thu).
+
+        Tra ve:
+            Doi tuong CauHinh da kiem tra hop le.
+
+        Ngoai le:
+            LoiCauHinhError: khi tep khong ton tai, khong doc duoc, sai cu phap YAML
+                hoac noi dung goc khong phai tu dien.
+        """
+        tep = Path(duong_dan)
+        if not tep.is_file():
+            raise LoiCauHinhError("Khong tim thay tep cau hinh.", tep=tep)
+        try:
+            with tep.open(encoding="utf-8") as f:
+                du_lieu = yaml.safe_load(f)
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as loi:
+            raise LoiCauHinhError(f"Khong doc duoc tep cau hinh: {loi}", tep=tep) from loi
+        if not isinstance(du_lieu, dict):
+            raise LoiCauHinhError("Noi dung goc cua tep cau hinh phai la tu dien.", tep=tep)
+        return cls(du_lieu, tep=tep)
+
+    @staticmethod
+    def kiem_tra_duong_dan_tuong_doi(
+        gia_tri: object, khoa: str, tep: str | Path | None = None
+    ) -> None:
+        """Kiem tra mot gia tri la chuoi duong dan khong rong va tuong doi.
+
+        Tham so:
+            gia_tri: gia tri can kiem tra.
+            khoa: ten khoa cau hinh, dung de bao loi.
+            tep: duong dan tep YAML de gan vao thong bao loi (neu co).
+
+        Tra ve:
+            Khong tra ve gia tri neu hop le.
+
+        Ngoai le:
+            LoiCauHinhError: khi gia tri khong phai chuoi, rong, co o dia (D:Menu.csv)
+                hoac bat dau tu goc (\\Menu.csv, /home/...).
+        """
+        if not isinstance(gia_tri, str) or not gia_tri.strip():
+            raise LoiCauHinhError("Duong dan phai la chuoi khong rong.", tep=tep, cot=khoa)
+        for kieu in (PureWindowsPath, PurePosixPath):
+            duong = kieu(gia_tri)
+            if duong.drive or duong.root:
+                raise LoiCauHinhError(
+                    f"Duong dan phai la duong dan tuong doi, nhan '{gia_tri}'.",
+                    tep=tep,
+                    cot=khoa,
+                )
+
+    def lay(self, *khoa: str) -> Any:
+        """Tra ve gia tri o cuoi chuoi khoa long nhau.
+
+        Tham so:
+            khoa: cac khoa di tu nhom ngoai vao trong, vi du ("bieu_do", "dpi").
+
+        Tra ve:
+            Gia tri tai khoa do (kieu bat ky theo YAML).
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa hoac gap gia tri khong phai tu dien
+                giua duong di; thong bao kem ten khoa day du.
+        """
+        hien_tai: Any = self._du_lieu
+        for ten in khoa:
+            if not isinstance(hien_tai, dict) or ten not in hien_tai:
+                raise LoiCauHinhError(
+                    "Thieu khoa cau hinh hoac gia tri trung gian khong phai tu dien.",
+                    tep=self._tep,
+                    cot=".".join(khoa),
+                )
+            hien_tai = hien_tai[ten]
+        return hien_tai
+
+    @property
+    def seed(self) -> int:
+        """Tra ve gia tri seed cho moi buoc co yeu to ngau nhien."""
+        return self.lay("du_an", "seed")
+
+    @property
+    def thu_muc_raw(self) -> Path:
+        """Tra ve thu muc chua du lieu tho (chi doc)."""
+        return Path(self.lay("duong_dan", "thu_muc_raw"))
+
+    @property
+    def tep_raw(self) -> dict[str, str]:
+        """Tra ve tu dien ten nguon -> ten tep CSV trong thu muc raw."""
+        return dict(self.lay("duong_dan", "tep_raw"))
+
+    @property
+    def kieu_ghep(self) -> str:
+        """Tra ve kieu ghep bang ('inner' hoac 'left') khi hop nhat 4 nguon."""
+        return self.lay("nap_du_lieu", "kieu_ghep")
+
+    @property
+    def nam_hop_le(self) -> tuple[int, int]:
+        """Tra ve (nam_nho_nhat, nam_lon_nhat) cua ngay thuc don hop le."""
+        return self.lay("lam_sach", "nam_hop_le", "min"), self.lay("lam_sach", "nam_hop_le", "max")
+
+    @property
+    def dpi(self) -> int:
+        """Tra ve do phan giai (dpi) khi xuat bieu do PNG."""
+        return self.lay("bieu_do", "dpi")
+
+    def _kiem_tra_nhom(self) -> None:
+        """Kiem tra du 6 nhom khoa ngoai cung va moi nhom la tu dien."""
+        for nhom in NHOM_BAT_BUOC:
+            if not isinstance(self.lay(nhom), dict):
+                raise LoiCauHinhError("Nhom cau hinh phai la tu dien.", tep=self._tep, cot=nhom)
+
+    def _kiem_tra_duong_dan(self) -> None:
+        """Kiem tra moi duong dan va ca 4 ten tep trong tep_raw la tuong doi."""
+        for khoa in DUONG_DAN_DON:
+            self.kiem_tra_duong_dan_tuong_doi(
+                self.lay("duong_dan", khoa), f"duong_dan.{khoa}", self._tep
+            )
+        tep_raw = self.lay("duong_dan", "tep_raw")
+        if not isinstance(tep_raw, dict):
+            raise LoiCauHinhError(
+                "tep_raw phai la tu dien.", tep=self._tep, cot="duong_dan.tep_raw"
+            )
+        for nguon in TEP_RAW_BAT_BUOC:
+            self.kiem_tra_duong_dan_tuong_doi(
+                self.lay("duong_dan", "tep_raw", nguon), f"duong_dan.tep_raw.{nguon}", self._tep
+            )
+
+    def _kiem_tra_so(self) -> None:
+        """Kiem tra kieu so nguyen (loai bool), thu tu moc nam, dpi va kieu ghep."""
+        khoa_so = (
+            ("du_an", "seed"),
+            ("lam_sach", "nam_hop_le", "min"),
+            ("lam_sach", "nam_hop_le", "max"),
+            ("phan_tich", "nam_bat_dau"),
+            ("phan_tich", "nam_ket_thuc"),
+            ("bieu_do", "dpi"),
+        )
+        for khoa in khoa_so:
+            gia_tri = self.lay(*khoa)
+            if isinstance(gia_tri, bool) or not isinstance(gia_tri, int):
+                raise LoiCauHinhError(
+                    "Gia tri phai la so nguyen.", tep=self._tep, cot=".".join(khoa)
+                )
+        nho, lon = self.nam_hop_le
+        if nho > lon:
+            raise LoiCauHinhError("nam_hop_le.min lon hon max.", tep=self._tep, cot="lam_sach")
+        if self.lay("phan_tich", "nam_bat_dau") > self.lay("phan_tich", "nam_ket_thuc"):
+            raise LoiCauHinhError(
+                "nam_bat_dau lon hon nam_ket_thuc.", tep=self._tep, cot="phan_tich"
+            )
+        if self.dpi < DPI_TOI_THIEU:
+            raise LoiCauHinhError(
+                f"dpi phai tu {DPI_TOI_THIEU} tro len.", tep=self._tep, cot="bieu_do.dpi"
+            )
+        if self.kieu_ghep not in KIEU_GHEP_HOP_LE:
+            raise LoiCauHinhError(
+                "kieu_ghep chi nhan 'inner' hoac 'left'.",
+                tep=self._tep,
+                cot="nap_du_lieu.kieu_ghep",
+            )
+
+    def __repr__(self) -> str:
+        """Tra ve chuoi mo ta tep nguon, seed va cac nhom khoa da nap."""
+        return f"CauHinh(tep={self._tep!r}, seed={self.seed}, nhom={sorted(self._du_lieu)})"
+
+    def __eq__(self, other: object) -> bool:
+        """So sanh hai cau hinh theo noi dung tu dien."""
+        if not isinstance(other, CauHinh):
+            return NotImplemented
+        return self._du_lieu == other._du_lieu
