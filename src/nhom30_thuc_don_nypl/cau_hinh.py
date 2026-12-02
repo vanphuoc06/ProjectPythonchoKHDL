@@ -52,6 +52,7 @@ class CauHinh:
         self._tep: str | None = str(tep) if tep is not None else None
         self._kiem_tra_nhom()
         self._kiem_tra_duong_dan()
+        self._kiem_tra_nap_du_lieu()
         self._kiem_tra_so()
 
     @classmethod
@@ -155,6 +156,22 @@ class CauHinh:
         return self.lay("nap_du_lieu", "kieu_ghep")
 
     @property
+    def ma_hoa_nap(self) -> str:
+        """Tra ve bang ma ky tu dung khi doc cac tep CSV nguon."""
+        return self.lay("nap_du_lieu", "ma_hoa")
+
+    @property
+    def cot_bo_qua(self) -> tuple[str, ...]:
+        """Tra ve danh sach cot bi loai bo khi doc du lieu tho."""
+        return tuple(self.lay("nap_du_lieu", "cot_bo_qua"))
+
+    @property
+    def cot_bat_buoc_nap(self) -> dict[str, tuple[str, ...]]:
+        """Tra ve tu dien ten nguon -> tuple ten cot bat buoc khi nap."""
+        cot_raw = self.lay("nap_du_lieu", "cot_bat_buoc")
+        return {nguon: tuple(cot_raw[nguon]) for nguon in TEP_RAW_BAT_BUOC}
+
+    @property
     def nam_hop_le(self) -> tuple[int, int]:
         """Tra ve (nam_nho_nhat, nam_lon_nhat) cua ngay thuc don hop le."""
         return self.lay("lam_sach", "nam_hop_le", "min"), self.lay("lam_sach", "nam_hop_le", "max")
@@ -185,6 +202,40 @@ class CauHinh:
             self.kiem_tra_duong_dan_tuong_doi(
                 self.lay("duong_dan", "tep_raw", nguon), f"duong_dan.tep_raw.{nguon}", self._tep
             )
+
+    def _kiem_tra_nap_du_lieu(self) -> None:
+        """Kiem tra ma_hoa, cot_bo_qua va cot_bat_buoc cua 4 nguon CSV."""
+        ma_hoa = self.lay("nap_du_lieu", "ma_hoa")
+        if not isinstance(ma_hoa, str) or not ma_hoa.strip():
+            raise LoiCauHinhError(
+                "ma_hoa phai la chuoi khong rong.", tep=self._tep, cot="nap_du_lieu.ma_hoa"
+            )
+        cot_bo_qua = self.lay("nap_du_lieu", "cot_bo_qua")
+        if not isinstance(cot_bo_qua, list) or not all(
+            isinstance(c, str) and c.strip() for c in cot_bo_qua
+        ):
+            raise LoiCauHinhError(
+                "cot_bo_qua phai la danh sach chuoi khong rong.",
+                tep=self._tep,
+                cot="nap_du_lieu.cot_bo_qua",
+            )
+        cot_bat_buoc = self.lay("nap_du_lieu", "cot_bat_buoc")
+        if not isinstance(cot_bat_buoc, dict):
+            raise LoiCauHinhError(
+                "cot_bat_buoc phai la tu dien.", tep=self._tep, cot="nap_du_lieu.cot_bat_buoc"
+            )
+        for nguon in TEP_RAW_BAT_BUOC:
+            ds_cot = self.lay("nap_du_lieu", "cot_bat_buoc", nguon)
+            if (
+                not isinstance(ds_cot, list)
+                or not ds_cot
+                or not all(isinstance(c, str) and c.strip() for c in ds_cot)
+            ):
+                raise LoiCauHinhError(
+                    "Danh sach cot bat buoc phai khong rong va chua chuoi hop le.",
+                    tep=self._tep,
+                    cot=f"nap_du_lieu.cot_bat_buoc.{nguon}",
+                )
 
     def _kiem_tra_so(self) -> None:
         """Kiem tra kieu so nguyen (loai bool), thu tu moc nam, dpi va kieu ghep."""
