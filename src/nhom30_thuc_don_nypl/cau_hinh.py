@@ -137,58 +137,169 @@ class CauHinh:
 
     @property
     def seed(self) -> int:
-        """Tra ve gia tri seed cho moi buoc co yeu to ngau nhien."""
+        """Tra ve gia tri seed cho moi buoc co yeu to ngau nhien.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            So nguyen `seed` tu `du_an.seed`.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `du_an.seed`.
+        """
         return self.lay("du_an", "seed")
 
     @property
     def thu_muc_raw(self) -> Path:
-        """Tra ve thu muc chua du lieu tho (chi doc)."""
+        """Tra ve thu muc chua du lieu tho (chi doc).
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Doi tuong `Path` tro toi thu muc du lieu tho.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `duong_dan.thu_muc_raw`.
+        """
         return Path(self.lay("duong_dan", "thu_muc_raw"))
 
     @property
     def tep_raw(self) -> dict[str, str]:
-        """Tra ve tu dien ten nguon -> ten tep CSV trong thu muc raw."""
+        """Tra ve tu dien ten nguon -> ten tep CSV trong thu muc raw.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien `dict[str, str]` anh xa ten nguon sang ten tep CSV.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `duong_dan.tep_raw`.
+        """
         return dict(self.lay("duong_dan", "tep_raw"))
 
     @property
     def kieu_ghep(self) -> str:
-        """Tra ve kieu ghep bang ('inner' hoac 'left') khi hop nhat 4 nguon."""
+        """Tra ve kieu ghep bang ('inner' hoac 'left') khi hop nhat 4 nguon.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Chuoi `'inner'` hoac `'left'`.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `nap_du_lieu.kieu_ghep`.
+        """
         return self.lay("nap_du_lieu", "kieu_ghep")
 
     @property
     def ma_hoa_nap(self) -> str:
-        """Tra ve bang ma ky tu dung khi doc cac tep CSV nguon."""
+        """Tra ve bang ma ky tu dung khi doc cac tep CSV nguon.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Chuoi ten bang ma ky tu (vi du `'utf-8'`).
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `nap_du_lieu.ma_hoa`.
+        """
         return self.lay("nap_du_lieu", "ma_hoa")
 
     @property
     def cot_bo_qua(self) -> tuple[str, ...]:
-        """Tra ve danh sach cot bi loai bo khi doc du lieu tho."""
+        """Tra ve danh sach cot bi loai bo khi doc du lieu tho.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tuple ten cac cot can bo qua khi nap du lieu.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `nap_du_lieu.cot_bo_qua`.
+        """
         return tuple(self.lay("nap_du_lieu", "cot_bo_qua"))
 
     @property
     def cot_bat_buoc_nap(self) -> dict[str, tuple[str, ...]]:
-        """Tra ve tu dien ten nguon -> tuple ten cot bat buoc khi nap."""
+        """Tra ve tu dien ten nguon -> tuple ten cot bat buoc khi nap.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien `dict[str, tuple[str, ...]]` cua 4 nguon CSV.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `nap_du_lieu.cot_bat_buoc`.
+        """
         cot_raw = self.lay("nap_du_lieu", "cot_bat_buoc")
         return {nguon: tuple(cot_raw[nguon]) for nguon in TEP_RAW_BAT_BUOC}
 
     @property
     def nam_hop_le(self) -> tuple[int, int]:
-        """Tra ve (nam_nho_nhat, nam_lon_nhat) cua ngay thuc don hop le."""
+        """Tra ve (nam_nho_nhat, nam_lon_nhat) cua ngay thuc don hop le.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tuple hai so nguyen `(min, max)` cua khoang nam hop le.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `lam_sach.nam_hop_le.min` hoac `max`.
+        """
         return self.lay("lam_sach", "nam_hop_le", "min"), self.lay("lam_sach", "nam_hop_le", "max")
 
     @property
     def dpi(self) -> int:
-        """Tra ve do phan giai (dpi) khi xuat bieu do PNG."""
+        """Tra ve do phan giai (dpi) khi xuat bieu do PNG.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            So nguyen do phan giai `dpi`.
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa `bieu_do.dpi`.
+        """
         return self.lay("bieu_do", "dpi")
 
     def _kiem_tra_nhom(self) -> None:
-        """Kiem tra du 6 nhom khoa ngoai cung va moi nhom la tu dien."""
+        """Kiem tra du 6 nhom khoa ngoai cung va moi nhom la tu dien.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu nhom bat buoc hoac gia tri khong phai dict.
+        """
         for nhom in NHOM_BAT_BUOC:
             if not isinstance(self.lay(nhom), dict):
                 raise LoiCauHinhError("Nhom cau hinh phai la tu dien.", tep=self._tep, cot=nhom)
 
     def _kiem_tra_duong_dan(self) -> None:
-        """Kiem tra moi duong dan va ca 4 ten tep trong tep_raw la tuong doi."""
+        """Kiem tra moi duong dan va ca 4 ten tep trong tep_raw la tuong doi.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu khoa duong dan, `tep_raw` sai kieu hoac
+                duong dan la tuyet doi/rong.
+        """
         for khoa in DUONG_DAN_DON:
             self.kiem_tra_duong_dan_tuong_doi(
                 self.lay("duong_dan", khoa), f"duong_dan.{khoa}", self._tep
@@ -204,7 +315,18 @@ class CauHinh:
             )
 
     def _kiem_tra_nap_du_lieu(self) -> None:
-        """Kiem tra ma_hoa, cot_bo_qua va cot_bat_buoc cua 4 nguon CSV."""
+        """Kiem tra ma_hoa, cot_bo_qua va cot_bat_buoc cua 4 nguon CSV.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi `ma_hoa`, `cot_bo_qua` hoac `cot_bat_buoc`
+                thieu hoac sai kieu/rong.
+        """
         ma_hoa = self.lay("nap_du_lieu", "ma_hoa")
         if not isinstance(ma_hoa, str) or not ma_hoa.strip():
             raise LoiCauHinhError(
@@ -238,7 +360,18 @@ class CauHinh:
                 )
 
     def _kiem_tra_so(self) -> None:
-        """Kiem tra kieu so nguyen (loai bool), thu tu moc nam, dpi va kieu ghep."""
+        """Kiem tra kieu so nguyen (loai bool), thu tu moc nam, dpi va kieu ghep.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi gia tri khong phai int, moc nam nguoc, `dpi`
+                nho hon muc toi thieu hoac `kieu_ghep` khong hop le.
+        """
         khoa_so = (
             ("du_an", "seed"),
             ("lam_sach", "nam_hop_le", "min"),
@@ -272,11 +405,32 @@ class CauHinh:
             )
 
     def __repr__(self) -> str:
-        """Tra ve chuoi mo ta tep nguon, seed va cac nhom khoa da nap."""
+        """Tra ve chuoi mo ta tep nguon, seed va cac nhom khoa da nap.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Chuoi bieu dien doi tuong `CauHinh`.
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
         return f"CauHinh(tep={self._tep!r}, seed={self.seed}, nhom={sorted(self._du_lieu)})"
 
     def __eq__(self, other: object) -> bool:
-        """So sanh hai cau hinh theo noi dung tu dien."""
+        """So sanh hai cau hinh theo noi dung tu dien.
+
+        Tham so:
+            other: doi tuong can so sanh voi `CauHinh` hien tai.
+
+        Tra ve:
+            `True` neu cung la `CauHinh` va trung noi dung, `False` neu khac,
+            hoac `NotImplemented` neu khac kieu.
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
         if not isinstance(other, CauHinh):
             return NotImplemented
         return self._du_lieu == other._du_lieu
