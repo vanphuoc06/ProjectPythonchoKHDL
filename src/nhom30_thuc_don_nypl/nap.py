@@ -258,6 +258,7 @@ class BoHopNhat:
         self._nguon_dish: NguonDuLieu = nguon_dish
         self._kieu_ghep: str = kieu_ghep
         self._thong_ke_khong_khop: dict[str, int] = {}
+        self._so_dong_vao: int = 0
 
     @classmethod
     def tu_thu_muc(cls, thu_muc: str | Path, cau_hinh: CauHinh) -> BoHopNhat:
@@ -335,6 +336,21 @@ class BoHopNhat:
         """
         return dict(self._thong_ke_khong_khop)
 
+    @property
+    def so_dong_vao(self) -> int:
+        """Tra ve so dong MenuItem dau vao o lan hop nhat gan nhat.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            So nguyen la so dong cua bang MenuItem truoc khi ghep.
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
+        return self._so_dong_vao
+
     def _ghep_mot_buoc(
         self,
         goc: pd.DataFrame,
@@ -387,6 +403,7 @@ class BoHopNhat:
         df_page = self._nguon_menu_page.doc()
         df_menu = self._nguon_menu.doc()
         df_dish = self._nguon_dish.doc()
+        self._so_dong_vao = len(df_item)
 
         # Ep menu_page_id cua MenuPage ve int64 de khop kieu voi MenuItem
         df_page["menu_page_id"] = df_page["menu_page_id"].astype("int64")
