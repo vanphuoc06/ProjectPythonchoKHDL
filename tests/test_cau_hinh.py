@@ -32,7 +32,17 @@ def du_lieu() -> dict:
             "tep_tom_tat": "ket_qua/tom_tat.json",
             "tep_nhat_ky": "ket_qua/nhat_ky.log",
         },
-        "nap_du_lieu": {"kieu_ghep": "left"},
+        "nap_du_lieu": {
+            "ma_hoa": "utf-8",
+            "kieu_ghep": "left",
+            "cot_bo_qua": ["keywords", "language", "location_type"],
+            "cot_bat_buoc": {
+                "menu": ["id", "date", "currency", "currency_symbol", "venue"],
+                "menu_page": ["id", "menu_id"],
+                "dish": ["id", "name"],
+                "menu_item": ["id", "menu_page_id", "dish_id", "price", "high_price"],
+            },
+        },
         "lam_sach": {"nam_hop_le": {"min": 1800, "max": 2026}},
         "phan_tich": {"nam_bat_dau": 1880, "nam_ket_thuc": 1980},
         "bieu_do": {"dpi": 150},
@@ -123,6 +133,20 @@ def test_khoi_tao_kieu_ghep_sai(du_lieu):
     """Kiem tra phat LoiCauHinhError khi kieu_ghep khong nam trong tap cho phep."""
     with pytest.raises(LoiCauHinhError):
         CauHinh(_sua(du_lieu, "nap_du_lieu", "kieu_ghep", "outer"))
+
+
+def test_khoi_tao_ma_hoa_rong(du_lieu):
+    """Kiem tra phat LoiCauHinhError khi nap_du_lieu.ma_hoa la chuoi rong."""
+    with pytest.raises(LoiCauHinhError):
+        CauHinh(_sua(du_lieu, "nap_du_lieu", "ma_hoa", "  "))
+
+
+def test_khoi_tao_thieu_cot_bat_buoc_nguon(du_lieu):
+    """Kiem tra phat LoiCauHinhError khi thieu danh sach cot bat buoc cua mot nguon."""
+    ban_sao = copy.deepcopy(du_lieu)
+    del ban_sao["nap_du_lieu"]["cot_bat_buoc"]["dish"]
+    with pytest.raises(LoiCauHinhError):
+        CauHinh(ban_sao)
 
 
 @pytest.mark.parametrize(
