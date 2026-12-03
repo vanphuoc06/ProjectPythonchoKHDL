@@ -97,7 +97,24 @@ class NguonCsvDanhMuc(NguonDuLieu):
         cot_so_nguyen: Iterable[str] = (),
         ma_hoa: str = "utf-8",
     ) -> None:
-        """Khoi tao bo doc CSV cho bang danh muc."""
+        """Khoi tao bo doc CSV cho bang danh muc.
+
+        Tham so:
+            duong_dan: duong dan toi tep CSV danh muc.
+            cot_bat_buoc: danh sach cot bat buoc phai co trong tep.
+            cot_tuy_chon: danh sach cot giu them neu ton tai trong tep.
+            cot_bo_qua: danh sach cot loai bo ngay sau khi doc.
+            doi_ten: anh xa ten cot goc sang ten cot chuan sau khi doc.
+            cot_khoa_chinh: ten cot khoa chinh (mac dinh 'id').
+            cot_so_nguyen: cac cot khac can ep kieu Int64 neu ton tai.
+            ma_hoa: bang ma ky tu khi doc tep, mac dinh 'utf-8'.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiNapDuLieuError: khi duong dan rong.
+        """
         super().__init__(duong_dan=duong_dan, cot_bat_buoc=cot_bat_buoc, ma_hoa=ma_hoa)
         self._cot_tuy_chon: tuple[str, ...] = tuple(cot_tuy_chon)
         self._cot_bo_qua: tuple[str, ...] = tuple(cot_bo_qua)
@@ -182,7 +199,21 @@ class NguonCsvMonTrenTrang(NguonDuLieu):
         doi_ten: dict[str, str] | None = None,
         ma_hoa: str = "utf-8",
     ) -> None:
-        """Khoi tao bo doc CSV cho bang MenuItem."""
+        """Khoi tao bo doc CSV cho bang MenuItem.
+
+        Tham so:
+            duong_dan: duong dan toi tep CSV MenuItem.
+            cot_bat_buoc: danh sach cot bat buoc phai co trong tep.
+            cot_tuy_chon: danh sach cot giu them neu ton tai trong tep.
+            doi_ten: anh xa ten cot goc sang ten cot chuan sau khi doc.
+            ma_hoa: bang ma ky tu khi doc tep, mac dinh 'utf-8'.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiNapDuLieuError: khi duong dan rong.
+        """
         super().__init__(duong_dan=duong_dan, cot_bat_buoc=cot_bat_buoc, ma_hoa=ma_hoa)
         self._cot_tuy_chon: tuple[str, ...] = tuple(cot_tuy_chon)
         self._doi_ten: dict[str, str] = dict(doi_ten) if doi_ten else {}
@@ -249,7 +280,21 @@ class BoHopNhat:
         nguon_dish: NguonDuLieu,
         kieu_ghep: str = "left",
     ) -> None:
-        """Luu 4 doi tuong nguon du lieu theo quan he chua (composition)."""
+        """Luu 4 doi tuong nguon du lieu theo quan he chua (composition).
+
+        Tham so:
+            nguon_menu_item: doi tuong NguonDuLieu doc bang MenuItem.
+            nguon_menu_page: doi tuong NguonDuLieu doc bang MenuPage.
+            nguon_menu: doi tuong NguonDuLieu doc bang Menu.
+            nguon_dish: doi tuong NguonDuLieu doc bang Dish.
+            kieu_ghep: kieu ghep 'left' hoac 'inner' (mac dinh 'left').
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiNapDuLieuError: khi `kieu_ghep` khong phai 'left' hoac 'inner'.
+        """
         if kieu_ghep not in {"left", "inner"}:
             raise LoiNapDuLieuError(f"Kieu ghep khong hop le: '{kieu_ghep}'.")
         self._nguon_menu_item: NguonDuLieu = nguon_menu_item
@@ -422,11 +467,31 @@ class BoHopNhat:
         return df.reset_index(drop=True)
 
     def __len__(self) -> int:
-        """Tra ve so luong nguon du lieu duoc hop nhat (4 bang)."""
+        """Tra ve so luong nguon du lieu duoc hop nhat (4 bang).
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            So nguyen luon bang 4, tuong ung 4 bang nguon NYPL.
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
         return 4
 
     def __repr__(self) -> str:
-        """Tra ve chuoi mo ta kieu ghep va 4 nguon du lieu thanh phan."""
+        """Tra ve chuoi mo ta kieu ghep va 4 nguon du lieu thanh phan.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Chuoi bieu dien doi tuong `BoHopNhat`.
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
         ten_cac_nguon = [
             self._nguon_menu_item.ten_nguon,
             self._nguon_menu_page.ten_nguon,

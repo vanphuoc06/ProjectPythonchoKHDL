@@ -30,7 +30,19 @@ class LoiDuAnError(Exception):
         tep: str | Path | None = None,
         cot: str | None = None,
     ) -> None:
-        """Khoi tao ngoai le kem ngu canh tep va cot."""
+        """Khoi tao ngoai le kem ngu canh tep va cot.
+
+        Tham so:
+            thong_diep: mo ta ngan gon nguyen nhan loi.
+            tep: ten hoac duong dan tep lien quan den loi (neu co).
+            cot: ten cot du lieu lien quan den loi (neu co).
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            Khong phat sinh ngoai le.
+        """
         self.thong_diep: str = thong_diep
         self.tep: str | None = str(tep) if tep is not None else None
         self.cot: str | None = cot
@@ -144,7 +156,19 @@ class NguonDuLieu(ABC):
         cot_bat_buoc: Iterable[str] | None = None,
         ma_hoa: str = "utf-8",
     ) -> None:
-        """Khoi tao thong tin chung cua mot nguon du lieu."""
+        """Khoi tao thong tin chung cua mot nguon du lieu.
+
+        Tham so:
+            duong_dan: duong dan toi tep du lieu nguon.
+            cot_bat_buoc: danh sach ten cot bat buoc phai co trong bang.
+            ma_hoa: bang ma ky tu khi doc tep, mac dinh 'utf-8'.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiNapDuLieuError: khi duong dan rong.
+        """
         duong_dan_str = str(duong_dan).strip()
         if not duong_dan_str:
             raise LoiNapDuLieuError("Duong dan nguon du lieu khong duoc rong.")

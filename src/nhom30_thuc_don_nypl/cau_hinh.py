@@ -47,7 +47,19 @@ class CauHinh:
     """
 
     def __init__(self, du_lieu: dict[str, Any], tep: str | Path | None = None) -> None:
-        """Luu cau hinh roi kiem tra toan bo nhom khoa va gia tri."""
+        """Luu cau hinh roi kiem tra toan bo nhom khoa va gia tri.
+
+        Tham so:
+            du_lieu: tu dien cau hinh da doc tu tep YAML.
+            tep: duong dan tep YAML nguon dung de ghi vao thong bao loi (neu co).
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi thieu nhom khoa, sai kieu, duong dan tuyet doi
+                hoac gia tri nam ngoai mien cho phep.
+        """
         self._du_lieu: dict[str, Any] = du_lieu
         self._tep: str | None = str(tep) if tep is not None else None
         self._kiem_tra_nhom()
