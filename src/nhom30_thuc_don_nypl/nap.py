@@ -21,7 +21,7 @@ COT_TUY_CHON_MAC_DINH: dict[str, tuple[str, ...]] = {
     "menu": ("event", "place", "sponsor"),
     "menu_page": ("page_number",),
     "dish": ("first_appeared", "last_appeared", "menus_appeared", "times_appeared"),
-    "menu_item": ("created_at", "updated_at"),
+    "menu_item": (),
 }
 
 
