@@ -1,0 +1,129 @@
+# Cau hinh duy nhat cho pipeline phan tich thuc don NYPL (MTH10605 - Nhom 30)
+# Moi duong dan deu la duong dan tuong doi tinh tu thu muc goc kho ma.
+
+du_an:
+  nhom: "30"
+  thanh_vien:
+    - "24280110"
+    - "24280040"
+    - "24280041"
+  cau_hoi: >-
+    Trong cac thuc don tinh bang USD (Dollars) giai doan 1880-1980, gia trung vi
+    cac mon an pho bien bien dong theo thap ky nhu the nao va chenh lech bao nhieu
+    lan giua cac loai dia diem (venue)?
+  seed: 20262
+  ma_hoa: "utf-8"
+
+duong_dan:
+  thu_muc_raw: "data/raw"
+  tep_raw:
+    menu: "Menu.csv"
+    menu_page: "MenuPage.csv"
+    dish: "Dish.csv"
+    menu_item: "MenuItem.csv"
+  du_lieu_trung_gian: "data/interim/nypl_hop_nhat.csv"
+  du_lieu_sach: "data/processed/nypl_sach.csv"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tep_tom_tat: "ket_qua/tom_tat.json"
+  tep_nhat_ky: "ket_qua/nhat_ky.log"
+
+nap_du_lieu:
+  ma_hoa: "utf-8"
+  kieu_ghep: "left"
+  cot_bo_qua:
+    - "keywords"
+    - "language"
+    - "location_type"
+  cot_bat_buoc:
+    menu:
+      - "id"
+      - "date"
+      - "currency"
+      - "currency_symbol"
+      - "venue"
+    menu_page:
+      - "id"
+      - "menu_id"
+    dish:
+      - "id"
+      - "name"
+    menu_item:
+      - "id"
+      - "menu_page_id"
+      - "dish_id"
+      - "price"
+      - "high_price"
+
+lam_sach:
+  cot_bat_buoc_sau_nap:
+    - "menu_item_id"
+    - "menu_page_id"
+    - "menu_id"
+    - "dish_id"
+    - "dish_name"
+    - "price"
+    - "high_price"
+    - "menu_date"
+    - "currency"
+    - "currency_symbol"
+    - "venue"
+  gia_tri_thieu_chuoi:
+    - ""
+    - "NULL"
+    - "null"
+    - "None"
+    - "none"
+    - "N/A"
+    - "n/a"
+    - "Unknown"
+    - "unknown"
+    - "-"
+  nam_hop_le:
+    min: 1800
+    max: 2026
+  gia_toi_thieu: 0.0
+  cot_khu_trung:
+    - "menu_page_id"
+    - "dish_id"
+  ky_tu_cat_danh_muc: "[]();,"
+  chuan_hoa_tien_te:
+    dollars: "Dollars"
+    dollar: "Dollars"
+    usd: "Dollars"
+    us dollars: "Dollars"
+    cents: "Cents"
+    pounds: "Pounds"
+    francs: "Francs"
+    marks: "Marks"
+  chuan_hoa_ky_hieu_tien_te:
+    "$": "$"
+    "s": "$"
+    "S": "$"
+    "usd": "$"
+  chuan_hoa_venue:
+    commercial: "COMMERCIAL"
+    comm: "COMMERCIAL"
+    com: "COMMERCIAL"
+    restaurant: "RESTAURANT"
+    hotel: "HOTEL"
+    steamship: "STEAMSHIP"
+    ss: "STEAMSHIP"
+    railroad: "RAILROAD"
+    rr: "RAILROAD"
+    club: "CLUB"
+    other: "OTHER"
+
+phan_tich:
+  tien_te_muc_tieu: "Dollars"
+  nam_bat_dau: 1880
+  nam_ket_thuc: 1980
+  top_n_mon_pho_bien: 10
+  so_luong_toi_thieu_moi_nhom: 30
+
+bieu_do:
+  dpi: 150
+  kich_thuoc_mac_dinh:
+    - 10
+    - 6
+  dinh_dang: "png"
