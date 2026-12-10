@@ -186,8 +186,6 @@ def _chay_lam_sach(
     nhat_ky.info(
         "Ket thuc giai doan lam-sach: vao=%d, ra=%d, tep_ra=%s", len(truoc), len(sau), tep_ra
     )
-    for khoa, gia_tri in thong_ke.items():
-        print(f"  {khoa}: {gia_tri}")
     return tep_ra
 
 
