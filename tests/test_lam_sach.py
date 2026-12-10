@@ -2,23 +2,48 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from nhom30_thuc_don_nypl import lam_sach, nap_du_lieu, thong_ke_lam_sach
+from nhom30_thuc_don_nypl.cau_hinh import CauHinh
+from nhom30_thuc_don_nypl.lam_sach import BoLamSach
 from nhom30_thuc_don_nypl.lop_co_so import BangRongError, ThieuCotError
 
+GOC_KHO = Path(__file__).resolve().parents[1]
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
-TEP_MAU = THU_MUC_MAU / "mau_lam_sach.csv"
+MAU_CSV = "\n".join(
+    [
+        "menu_item_id,menu_page_id,menu_id,dish_id,dish_name,"
+        "price,high_price,menu_date,currency,currency_symbol,venue",
+        "1,101,10,1001,Coffee,0.25,0.40,1905-04-12,Dollars,$,COMMERCIAL",
+        "2,101,10,1001,coffee ,0.25,0.40,1905-04-12,dollars,$,COM",
+        "3,102,20,1002,Chicken salad,0.50,,0001-01-01,Dollars,$,steamship",
+        "4,103,30,1003,Apple Pie,-1.5,2.0,1955-08-20,Dollars,usd,HOTEL;",
+        "5,104,40,,Tea,0.8,0.3,bad_date,Dollars,$,N/A",
+        "6,105,50,1005,Soup,abc,1.0,1912-06-01,Shillings,s,CLUB",
+        "7,106,60,1006,Pie,0.4,0.5,1990-01-01,Francs,FF,Unknown",
+        "8,107,70,1007,  Pie  ,0.4,0.5,1990-01-01,Francs,FF,Unknown",
+    ]
+)
 CAC_KHOA = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
 
 
 def _doc_mau() -> pd.DataFrame:
-    """Doc tep mau 8 dong co day du 11 cot bat buoc sau khi nap."""
-    return pd.read_csv(TEP_MAU)
+    """Doc bang mau 8 dong (CSV nhung trong test) co day du 11 cot bat buoc sau khi nap."""
+    return pd.read_csv(io.StringIO(MAU_CSV))
+
+
+def _cau_hinh_da_sua(khoa: str, gia_tri: object) -> CauHinh:
+    """Doc cau_hinh.yaml that, doi mot khoa trong muc lam_sach roi tao CauHinh moi."""
+    du_lieu = yaml.safe_load((GOC_KHO / "cau_hinh.yaml").read_text(encoding="utf-8"))
+    du_lieu["lam_sach"][khoa] = gia_tri
+    return CauHinh(du_lieu)
 
 
 def test_lam_sach_khong_sua_df_dau_vao() -> None:
@@ -98,7 +123,7 @@ def test_thong_ke_lam_sach_dung_4_khoa_so_nguyen() -> None:
 
 
 def test_thong_ke_lam_sach_bat_bien_so_lieu_tinh_tay() -> None:
-    """Bat bien: so lieu tinh tay tren tests/du_lieu_mau/mau_lam_sach.csv (8 dong).
+    """Bat bien: so lieu tinh tay tren bang mau MAU_CSV (8 dong).
 
     - gia_tri_thieu : high_price d3, dish_id d5, venue 'N/A' d5, venue 'Unknown' d7 va d8 = 5
     - ban_ghi_trung : (menu_page_id, dish_id) = (101, 1001) o d1 va d2 -> bo 1 dong
@@ -122,3 +147,20 @@ def test_thong_ke_lam_sach_bang_da_sach_khong_co_gi_de_xu_ly() -> None:
     sach = lam_sach(_doc_mau())
     tk = thong_ke_lam_sach(sach, sach)
     assert (tk["ban_ghi_trung"], tk["kieu_sai"], tk["danh_muc_chuan_hoa"]) == (0, 0, 0)
+
+
+def test_lam_sach_doi_khoa_khu_trung_theo_yaml() -> None:
+    """Doi cot_khu_trung trong YAML (khong mo tep .py) thay doi so dong bi loai."""
+    df = _doc_mau()
+    ch = _cau_hinh_da_sua("cot_khu_trung", ["menu_item_id"])
+    assert len(BoLamSach(df, ch).chay()) == 8            # khoa duy nhat: khong con dong trung
+    assert len(BoLamSach(df).chay()) == 7                # cau hinh that: loai 1 dong trung
+
+
+def test_lam_sach_doi_nam_hop_le_theo_yaml() -> None:
+    """Thu hep nam_hop_le trong YAML thi ngay nam 1905 o dong 1 bi coi la sai mien."""
+    df = _doc_mau()
+    ch = _cau_hinh_da_sua("nam_hop_le", {"min": 1910, "max": 2026})
+    hep = BoLamSach(df, ch).chay().set_index("menu_item_id")
+    mac_dinh = lam_sach(df).set_index("menu_item_id")
+    assert pd.isna(hep.loc[1, "menu_date"]) and pd.notna(mac_dinh.loc[1, "menu_date"])
