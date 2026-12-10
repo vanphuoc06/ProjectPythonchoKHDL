@@ -83,6 +83,40 @@ lam_sach:
     min: 1800
     max: 2026
   gia_toi_thieu: 0.0
+  id_nho_nhat: 1
+  cot_id:
+    - "menu_item_id"
+    - "menu_page_id"
+    - "menu_id"
+    - "dish_id"
+  cot_so_dem:
+    menus_appeared: 0
+    times_appeared: 0
+    page_number: 1
+  cot_nam:
+    - "first_appeared"
+    - "last_appeared"
+  cot_gia:
+    - "price"
+    - "high_price"
+  cot_ngay: "menu_date"
+  cap_nho_lon:
+    - ["first_appeared", "last_appeared"]
+    - ["price", "high_price"]
+  cot_danh_muc:
+    - "currency"
+    - "currency_symbol"
+    - "venue"
+    - "event"
+    - "place"
+    - "sponsor"
+    - "dish_name"
+  cot_ten:
+    - "dish_name"
+  cot_tien_te: "currency"
+  cot_ky_hieu_tien_te: "currency_symbol"
+  cot_venue: "venue"
+  tien_te_cho_phep_doi_ky_hieu: "Dollars"
   cot_khu_trung:
     - "menu_page_id"
     - "dish_id"
