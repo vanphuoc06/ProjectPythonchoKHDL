@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 from pathlib import Path
 
 import numpy as np
@@ -17,26 +16,13 @@ from nhom30_thuc_don_nypl.lop_co_so import BangRongError, ThieuCotError
 
 GOC_KHO = Path(__file__).resolve().parents[1]
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
-MAU_CSV = "\n".join(
-    [
-        "menu_item_id,menu_page_id,menu_id,dish_id,dish_name,"
-        "price,high_price,menu_date,currency,currency_symbol,venue",
-        "1,101,10,1001,Coffee,0.25,0.40,1905-04-12,Dollars,$,COMMERCIAL",
-        "2,101,10,1001,coffee ,0.25,0.40,1905-04-12,dollars,$,COM",
-        "3,102,20,1002,Chicken salad,0.50,,0001-01-01,Dollars,$,steamship",
-        "4,103,30,1003,Apple Pie,-1.5,2.0,1955-08-20,Dollars,usd,HOTEL;",
-        "5,104,40,,Tea,0.8,0.3,bad_date,Dollars,$,N/A",
-        "6,105,50,1005,Soup,abc,1.0,1912-06-01,Shillings,s,CLUB",
-        "7,106,60,1006,Pie,0.4,0.5,1990-01-01,Francs,FF,Unknown",
-        "8,107,70,1007,  Pie  ,0.4,0.5,1990-01-01,Francs,FF,Unknown",
-    ]
-)
+TEP_MAU = THU_MUC_MAU / "mau_lam_sach.csv"
 CAC_KHOA = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
 
 
 def _doc_mau() -> pd.DataFrame:
-    """Doc bang mau 8 dong (CSV nhung trong test) co day du 11 cot bat buoc sau khi nap."""
-    return pd.read_csv(io.StringIO(MAU_CSV))
+    """Doc tep mau 8 dong co day du 11 cot bat buoc sau khi nap."""
+    return pd.read_csv(TEP_MAU)
 
 
 def _cau_hinh_da_sua(khoa: str, gia_tri: object) -> CauHinh:
@@ -123,7 +109,7 @@ def test_thong_ke_lam_sach_dung_4_khoa_so_nguyen() -> None:
 
 
 def test_thong_ke_lam_sach_bat_bien_so_lieu_tinh_tay() -> None:
-    """Bat bien: so lieu tinh tay tren bang mau MAU_CSV (8 dong).
+    """Bat bien: so lieu tinh tay tren tests/du_lieu_mau/mau_lam_sach.csv (8 dong).
 
     - gia_tri_thieu : high_price d3, dish_id d5, venue 'N/A' d5, venue 'Unknown' d7 va d8 = 5
     - ban_ghi_trung : (menu_page_id, dish_id) = (101, 1001) o d1 va d2 -> bo 1 dong
