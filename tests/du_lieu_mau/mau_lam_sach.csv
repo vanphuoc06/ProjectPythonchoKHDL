@@ -1,0 +1,9 @@
+menu_item_id,menu_page_id,menu_id,dish_id,dish_name,price,high_price,menu_date,currency,currency_symbol,venue
+1,101,10,1001,Coffee,0.25,0.40,1905-04-12,Dollars,$,COMMERCIAL
+2,101,10,1001,coffee ,0.25,0.40,1905-04-12,dollars,$,COM
+3,102,20,1002,Chicken salad,0.50,,0001-01-01,Dollars,$,steamship
+4,103,30,1003,Apple Pie,-1.5,2.0,1955-08-20,Dollars,usd,HOTEL;
+5,104,40,,Tea,0.8,0.3,bad_date,Dollars,$,N/A
+6,105,50,1005,Soup,abc,1.0,1912-06-01,Shillings,s,CLUB
+7,106,60,1006,Pie,0.4,0.5,1990-01-01,Francs,FF,Unknown
+8,107,70,1007,  Pie  ,0.4,0.5,1990-01-01,Francs,FF,Unknown

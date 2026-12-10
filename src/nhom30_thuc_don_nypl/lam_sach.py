@@ -28,21 +28,6 @@ from .nap import _tai_cau_hinh_mac_dinh
 
 logger = logging.getLogger(__name__)
 
-COT_ID: tuple[str, ...] = ("menu_item_id", "menu_page_id", "menu_id", "dish_id")
-COT_SO_DEM: dict[str, int] = {"menus_appeared": 0, "times_appeared": 0, "page_number": 1}
-COT_NAM: tuple[str, ...] = ("first_appeared", "last_appeared")
-COT_GIA: tuple[str, ...] = ("price", "high_price")
-COT_NGAY: str = "menu_date"
-CAP_NHO_LON: tuple[tuple[str, str], ...] = (
-    ("first_appeared", "last_appeared"),
-    ("price", "high_price"),
-)
-COT_DANH_MUC_CHUNG: tuple[str, ...] = ("event", "place", "sponsor")
-COT_TEN: tuple[str, ...] = ("dish_name",)
-COT_DANH_MUC: tuple[str, ...] = (
-    ("currency", "currency_symbol", "venue") + COT_DANH_MUC_CHUNG + COT_TEN
-)
-
 
 class BoLamSach:
     """Lam sach mot bang NYPL hop nhat theo cau hinh; khong bao gio sua bang dau vao.
@@ -91,15 +76,31 @@ class BoLamSach:
             str(k).casefold(): v for k, v in ch.lay("lam_sach", "chuan_hoa_venue").items()
         }
 
+        self._cot_id: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_id"))
+        id_nho_nhat = ch.lay("lam_sach", "id_nho_nhat")
+        self._cot_so_dem: dict[str, int] = dict(ch.lay("lam_sach", "cot_so_dem"))
+        self._cot_nam: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_nam"))
+        self._cot_gia: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_gia"))
+        self._cot_ngay: str = ch.lay("lam_sach", "cot_ngay")
+        self._cap_nho_lon: tuple[tuple[str, str], ...] = tuple(
+            (a, b) for a, b in ch.lay("lam_sach", "cap_nho_lon")
+        )
+        self._cot_danh_muc: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_danh_muc"))
+        self._cot_ten: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_ten"))
+        self._cot_tien_te: str = ch.lay("lam_sach", "cot_tien_te")
+        self._cot_ky_hieu: str = ch.lay("lam_sach", "cot_ky_hieu_tien_te")
+        self._cot_venue: str = ch.lay("lam_sach", "cot_venue")
+        self._tien_te_doi_ky_hieu: str = ch.lay("lam_sach", "tien_te_cho_phep_doi_ky_hieu")
+
         # cot -> (min, max, la_so_nguyen); moc bieu dien bang gia tri bao gom ca hai dau
         self._quy_tac_so: dict[str, tuple[float, float | None, bool]] = {}
-        for cot in COT_ID:
-            self._quy_tac_so[cot] = (1, None, True)
-        for cot, nho in COT_SO_DEM.items():
+        for cot in self._cot_id:
+            self._quy_tac_so[cot] = (id_nho_nhat, None, True)
+        for cot, nho in self._cot_so_dem.items():
             self._quy_tac_so[cot] = (nho, None, True)
-        for cot in COT_NAM:
+        for cot in self._cot_nam:
             self._quy_tac_so[cot] = (self._nam_min, self._nam_max, True)
-        for cot in COT_GIA:
+        for cot in self._cot_gia:
             self._quy_tac_so[cot] = (gia_toi_thieu, None, False)
 
         self._df: pd.DataFrame | None = None if df is None else df.copy(deep=True)
@@ -189,7 +190,7 @@ class BoLamSach:
     def _b1_chuan_chuoi(self) -> None:
         """Buoc 1: chuan hoa khoang trang va chuoi giu cho o moi cot chuoi (tru cot so/ngay)."""
         df = self._df
-        cot_so_ngay = set(self._quy_tac_so) | {COT_NGAY}
+        cot_so_ngay = set(self._quy_tac_so) | {self._cot_ngay}
         for c in df.columns:
             if c not in cot_so_ngay and self._la_cot_chuoi(df[c]):
                 df[c] = self._chuan_chuoi(df[c])
@@ -202,14 +203,14 @@ class BoLamSach:
                 so, _, loi_mien = self._so_hoa(df[c], lo, hi, nguyen)
                 so = so.mask(loi_mien)
                 df[c] = so.astype("Int64") if nguyen else so
-        if COT_NGAY in df:
-            dt, _, loi_mien = self._ngay_hoa(df[COT_NGAY])
-            df[COT_NGAY] = dt.mask(loi_mien)
+        if self._cot_ngay in df:
+            dt, _, loi_mien = self._ngay_hoa(df[self._cot_ngay])
+            df[self._cot_ngay] = dt.mask(loi_mien)
 
     def _b3_doi_cap(self) -> None:
         """Buoc 3: doi cho cac cap (nho, lon) bi dao nguoc."""
         df = self._df
-        for a, b in CAP_NHO_LON:
+        for a, b in self._cap_nho_lon:
             m = self._cap_dao(df, a, b)
             if m.any():
                 va, vb = df.loc[m, a].copy(), df.loc[m, b].copy()
@@ -233,16 +234,16 @@ class BoLamSach:
     def _b4_chuan_hoa_danh_muc(self) -> None:
         """Buoc 4: cat ky tu thua, anh xa theo YAML, gop cac dang viet khac nhau cua mot gia tri."""
         df = self._df
-        anh_xa = {"currency": self._anh_xa_tien_te, "venue": self._anh_xa_venue}
-        for c in COT_DANH_MUC:
+        anh_xa = {self._cot_tien_te: self._anh_xa_tien_te, self._cot_venue: self._anh_xa_venue}
+        for c in self._cot_danh_muc:
             if c not in df:
                 continue
             v = df[c].astype("string")
-            if c not in COT_TEN:
+            if c not in self._cot_ten:
                 v = v.str.strip(self._ky_tu_cat + " ")
             v = v.mask(v == "")
 
-            if c == "currency_symbol":
+            if c == self._cot_ky_hieu:
                 khoa = v
                 tra_cuu = self._anh_xa_ky_hieu
             else:
@@ -252,13 +253,14 @@ class BoLamSach:
                 da_anh_xa = khoa.map(tra_cuu).astype(object)
             else:
                 da_anh_xa = pd.Series(np.nan, index=v.index, dtype=object)
-            if c == "currency_symbol" and "currency" in df:
+            if c == self._cot_ky_hieu and self._cot_tien_te in df:
                 # chi doi ky hieu (vd 's' -> '$') o dong tien te la Dollars hoac chua biet;
                 # tranh bien Shillings/Schillings thanh Dollars
-                cho_phep = df["currency"].isna() | (df["currency"] == "Dollars")
+                tien_te = df[self._cot_tien_te]
+                cho_phep = tien_te.isna() | (tien_te == self._tien_te_doi_ky_hieu)
                 da_anh_xa = da_anh_xa.where(cho_phep)
 
-            khoa_gop = v if c == "currency_symbol" else v.str.casefold()   # ky hieu: 's' khac 'S'
+            khoa_gop = v if c == self._cot_ky_hieu else v.str.casefold()   # ky hieu: 's' khac 'S'
             pho_bien = self._dang_pho_bien(khoa_gop, v)
             moi = da_anh_xa.where(da_anh_xa.notna(), pho_bien)
             df[c] = moi.where(moi.notna(), np.nan)
@@ -316,17 +318,17 @@ class BoLamSach:
             if c in df:
                 _, loi_kieu, loi_mien = self._so_hoa(df[c], lo, hi, nguyen)
                 n += int(loi_kieu.sum() + loi_mien.sum())
-        if COT_NGAY in df:
-            _, loi_kieu, loi_mien = self._ngay_hoa(df[COT_NGAY])
+        if self._cot_ngay in df:
+            _, loi_kieu, loi_mien = self._ngay_hoa(df[self._cot_ngay])
             n += int(loi_kieu.sum() + loi_mien.sum())
-        for a, b in CAP_NHO_LON:
+        for a, b in self._cap_nho_lon:
             n += int(self._cap_dao(df, a, b).sum())
         return n
 
     def _dem_danh_muc(self, df: pd.DataFrame) -> int:
         """Tong so gia tri phan biet (tho, bo o thieu) o cac cot danh muc."""
         n = 0
-        for c in COT_DANH_MUC:
+        for c in self._cot_danh_muc:
             if c in df:
                 s = df[c]
                 n += int(s[~self._la_thieu(s)].nunique())

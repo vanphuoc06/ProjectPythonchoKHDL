@@ -7,10 +7,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from nhom30_thuc_don_nypl import lam_sach, nap_du_lieu, thong_ke_lam_sach
+from nhom30_thuc_don_nypl.cau_hinh import CauHinh
+from nhom30_thuc_don_nypl.lam_sach import BoLamSach
 from nhom30_thuc_don_nypl.lop_co_so import BangRongError, ThieuCotError
 
+GOC_KHO = Path(__file__).resolve().parents[1]
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 TEP_MAU = THU_MUC_MAU / "mau_lam_sach.csv"
 CAC_KHOA = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
@@ -19,6 +23,13 @@ CAC_KHOA = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
 def _doc_mau() -> pd.DataFrame:
     """Doc tep mau 8 dong co day du 11 cot bat buoc sau khi nap."""
     return pd.read_csv(TEP_MAU)
+
+
+def _cau_hinh_da_sua(khoa: str, gia_tri: object) -> CauHinh:
+    """Doc cau_hinh.yaml that, doi mot khoa trong muc lam_sach roi tao CauHinh moi."""
+    du_lieu = yaml.safe_load((GOC_KHO / "cau_hinh.yaml").read_text(encoding="utf-8"))
+    du_lieu["lam_sach"][khoa] = gia_tri
+    return CauHinh(du_lieu)
 
 
 def test_lam_sach_khong_sua_df_dau_vao() -> None:
@@ -122,3 +133,20 @@ def test_thong_ke_lam_sach_bang_da_sach_khong_co_gi_de_xu_ly() -> None:
     sach = lam_sach(_doc_mau())
     tk = thong_ke_lam_sach(sach, sach)
     assert (tk["ban_ghi_trung"], tk["kieu_sai"], tk["danh_muc_chuan_hoa"]) == (0, 0, 0)
+
+
+def test_lam_sach_doi_khoa_khu_trung_theo_yaml() -> None:
+    """Doi cot_khu_trung trong YAML (khong mo tep .py) thay doi so dong bi loai."""
+    df = _doc_mau()
+    ch = _cau_hinh_da_sua("cot_khu_trung", ["menu_item_id"])
+    assert len(BoLamSach(df, ch).chay()) == 8            # khoa duy nhat: khong con dong trung
+    assert len(BoLamSach(df).chay()) == 7                # cau hinh that: loai 1 dong trung
+
+
+def test_lam_sach_doi_nam_hop_le_theo_yaml() -> None:
+    """Thu hep nam_hop_le trong YAML thi ngay nam 1905 o dong 1 bi coi la sai mien."""
+    df = _doc_mau()
+    ch = _cau_hinh_da_sua("nam_hop_le", {"min": 1910, "max": 2026})
+    hep = BoLamSach(df, ch).chay().set_index("menu_item_id")
+    mac_dinh = lam_sach(df).set_index("menu_item_id")
+    assert pd.isna(hep.loc[1, "menu_date"]) and pd.notna(mac_dinh.loc[1, "menu_date"])
