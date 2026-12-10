@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
+
+import pandas as pd
 
 GOC_KHO: Path = Path(__file__).resolve().parent
 if (GOC_KHO / "src").is_dir() and str(GOC_KHO / "src") not in sys.path:
@@ -14,6 +17,8 @@ if (GOC_KHO / "src").is_dir() and str(GOC_KHO / "src") not in sys.path:
 from nhom30_thuc_don_nypl.cau_hinh import CauHinh  # noqa: E402
 from nhom30_thuc_don_nypl.lop_co_so import LoiCauHinhError, LoiDuAnError  # noqa: E402
 from nhom30_thuc_don_nypl.nap import BoHopNhat  # noqa: E402
+from nhom30_thuc_don_nypl.lam_sach import BoLamSach  # noqa: E402
+from nhom30_thuc_don_nypl.lop_co_so import LoiNapDuLieuError  # noqa: E402
 
 CAC_GIAI_DOAN: tuple[str, ...] = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
@@ -136,6 +141,56 @@ def _chay_nap(
     return tep_trung_gian
 
 
+def _kiem_tra_duong_dan_lam_sach(
+    goc: Path, tep_cau_hinh: Path, cau_hinh: CauHinh
+) -> tuple[Path, Path, Path]:
+    """Giai ma va kiem tra duong dan giai doan lam sach (vao, ra, nhat ky)."""
+    cac_raw = (
+        _giai_ma_duong_dan(goc, Path("data") / "raw"),
+        _giai_ma_duong_dan(goc, cau_hinh.thu_muc_raw),
+    )
+    tep_vao = _giai_ma_duong_dan(goc, cau_hinh.lay("duong_dan", "du_lieu_trung_gian"))
+    tep_ra = _giai_ma_duong_dan(goc, cau_hinh.lay("duong_dan", "du_lieu_sach"))
+    tep_nhat_ky = _giai_ma_duong_dan(goc, cau_hinh.lay("duong_dan", "tep_nhat_ky"))
+    _kiem_tra_dich_ngoai_raw(tep_ra, cac_raw, "duong_dan.du_lieu_sach")
+    _kiem_tra_dich_ngoai_raw(tep_nhat_ky, cac_raw, "duong_dan.tep_nhat_ky")
+    for ten, p in (("tep nhat ky", tep_nhat_ky), ("tep cau hinh", tep_cau_hinh),
+                   ("CSV trung gian (dau vao)", tep_vao)):
+        if tep_ra == p:
+            raise LoiCauHinhError(
+                f"Duong dan CSV sach khong duoc trung voi {ten}.",
+                tep=tep_ra,
+                cot="duong_dan.du_lieu_sach",
+            )
+    return tep_vao, tep_ra, tep_nhat_ky
+
+
+def _chay_lam_sach(
+    cau_hinh: CauHinh, tep_vao: Path, tep_ra: Path, nhat_ky: logging.Logger
+) -> Path:
+    """Doc CSV trung gian, lam sach, ghi CSV sach va ghi nhat ky thong ke 4 nhom khuyet tat."""
+    if not tep_vao.is_file():
+        raise LoiNapDuLieuError(
+            "Khong tim thay CSV trung gian; hay chay '--giai-doan nap' truoc.", tep=tep_vao
+        )
+    nhat_ky.info("Bat dau giai doan lam-sach: tep_vao=%s", tep_vao)
+    truoc = pd.read_csv(tep_vao, encoding=cau_hinh.ma_hoa_nap, low_memory=False)
+    bo = BoLamSach(truoc, cau_hinh)
+    sau = bo.chay()
+    thong_ke = bo.thong_ke(truoc, sau)
+    chi_tiet = bo.chi_tiet_truoc_sau(truoc, sau)
+    tep_ra.parent.mkdir(parents=True, exist_ok=True)
+    sau.to_csv(tep_ra, index=False, encoding=cau_hinh.ma_hoa_nap)
+    nhat_ky.info("Thong ke lam sach: %s", json.dumps(thong_ke))
+    nhat_ky.info("Chi tiet truoc/sau: %s", json.dumps(chi_tiet))
+    nhat_ky.info(
+        "Ket thuc giai doan lam-sach: vao=%d, ra=%d, tep_ra=%s", len(truoc), len(sau), tep_ra
+    )
+    for khoa, gia_tri in thong_ke.items():
+        print(f"  {khoa}: {gia_tri}")
+    return tep_ra
+
+
 def main(argv: list[str] | None = None, thu_muc_goc: Path | None = None) -> int:
     """Chay chuong trinh theo tham so dong lenh va tra ve ma thoat.
 
@@ -150,7 +205,7 @@ def main(argv: list[str] | None = None, thu_muc_goc: Path | None = None) -> int:
         Khong de ngoai le nghiep vu hoac OSError tran ra ngoai.
     """
     tham_so = tao_bo_phan_tich_tham_so().parse_args(argv)
-    if tham_so.giai_doan != "nap":
+    if tham_so.giai_doan not in ("nap", "lam-sach"):
         print(
             f"Giai doan '{tham_so.giai_doan}' chua duoc cai dat.",
             file=sys.stderr,
@@ -165,16 +220,26 @@ def main(argv: list[str] | None = None, thu_muc_goc: Path | None = None) -> int:
 
     try:
         cau_hinh = CauHinh.tu_tep(tep_cau_hinh)
-        thu_muc_raw, tep_trung_gian, tep_nhat_ky = _kiem_tra_duong_dan_nap(
-            goc, tep_cau_hinh, cau_hinh
-        )
+        gd = tham_so.giai_doan
+        if gd == "nap":
+            thu_muc_raw, tep_trung_gian, tep_nhat_ky = _kiem_tra_duong_dan_nap(
+                goc, tep_cau_hinh, cau_hinh
+            )
+        else:
+            tep_vao, tep_sach, tep_nhat_ky = _kiem_tra_duong_dan_lam_sach(
+                goc, tep_cau_hinh, cau_hinh
+            )
 
         tep_dang_ghi = tep_nhat_ky
         nhat_ky, bo_ghi = _mo_nhat_ky(tep_nhat_ky)
 
-        tep_dang_ghi = tep_trung_gian
-        _chay_nap(cau_hinh, thu_muc_raw, tep_trung_gian, nhat_ky)
-        print("[xong] nap")
+        if gd == "nap":
+            tep_dang_ghi = tep_trung_gian
+            _chay_nap(cau_hinh, thu_muc_raw, tep_trung_gian, nhat_ky)
+        else:
+            tep_dang_ghi = tep_sach
+            _chay_lam_sach(cau_hinh, tep_vao, tep_sach, nhat_ky)
+        print(f"[xong] {gd}")
         return 0
     except LoiDuAnError as loi:
         thong_bao = str(loi)
@@ -184,7 +249,7 @@ def main(argv: list[str] | None = None, thu_muc_goc: Path | None = None) -> int:
                 chi_tiet.append(f"cot='{loi.cot}'")
             thong_bao = f"{loi.thong_diep} ({', '.join(chi_tiet)})"
         if nhat_ky is not None:
-            nhat_ky.error("Loi thuc thi giai doan nap: %s", thong_bao)
+            nhat_ky.error("Loi thuc thi giai doan %s: %s", tham_so.giai_doan, thong_bao)
         print(f"Loi: {thong_bao}", file=sys.stderr)
         return 1
     except OSError as loi:
