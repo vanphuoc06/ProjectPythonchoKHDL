@@ -69,6 +69,12 @@ class BoVeBieuDo:
         """
         return self._dpi
 
+    @staticmethod
+    def _trang_tri_truc(ax: plt.Axes) -> None:
+        """An vien tren/phai de bieu do thoang va hien dai hon."""
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
     def _luu_hinh(self, fig: plt.Figure, duong_dan: Path) -> Path:
         """Luu Figure ra tep voi dpi cau hinh va dong Figure ngay sau do."""
         fig.savefig(duong_dan, dpi=self._dpi, bbox_inches="tight")
@@ -84,14 +90,16 @@ class BoVeBieuDo:
         q25 = bang["q25"].to_numpy(dtype=float)
         q75 = bang["q75"].to_numpy(dtype=float)
 
-        ax.fill_between(x, q25, q75, alpha=0.2, color="#2b6cb0", label="Khoang tu phan vi (Q25-Q75)")
-        ax.plot(x, y, marker="o", linewidth=2.2, color="#1a365d", label="Gia trung vi (USD)")
+        ax.fill_between(
+            x, q25, q75, alpha=0.2, color="#2b6cb0", label="Khoảng tứ phân vị (Q25–Q75)"
+        )
+        ax.plot(x, y, marker="o", linewidth=2.2, color="#1a365d", label="Giá trung vị (USD)")
 
         vi_tri_max = int(np.argmax(y))
         ax.annotate(
-            f"Dinh: {y[vi_tri_max]:.2f} USD ({x[vi_tri_max]}s)",
+            f"Đỉnh: {y[vi_tri_max]:.2f} USD ({x[vi_tri_max]}s)",
             xy=(x[vi_tri_max], y[vi_tri_max]),
-            xytext=(0, 12),
+            xytext=(0, 14),
             textcoords="offset points",
             ha="center",
             fontsize=9,
@@ -101,22 +109,37 @@ class BoVeBieuDo:
         ax.set_xticks(x)
         ax.set_xticklabels([f"{nam}s" for nam in x])
         ax.set_ylim(bottom=0)
-        ax.set_xlabel("Thap ky")
-        ax.set_ylabel("Gia mon an (USD)")
-        ax.set_title("Bien dong gia trung vi cac mon an pho bien theo thap ky (USD)")
+        ax.set_xlabel("Thập kỷ")
+        ax.set_ylabel("Giá món ăn (USD)")
+        ax.set_title("Biến động giá trung vị các món ăn phổ biến theo thập kỷ (USD)")
         ax.grid(True, linestyle="--", alpha=0.4)
         ax.legend(loc="upper left")
+        self._trang_tri_truc(ax)
 
         return self._luu_hinh(fig, thu_muc / f"h1_gia_trung_vi_theo_thap_ky.{self._dinh_dang}")
 
     def _ve_gia_theo_venue(self, bang: pd.DataFrame, thu_muc: Path) -> Path:
-        """Ve bieu do cot ngang da sap xep cho gia trung vi theo loai dia diem (venue)."""
-        bang_sap = bang.sort_values("gia_trung_vi", ascending=True).reset_index(drop=True)
+        """Ve bieu do cot ngang gon dep cho cac venue tieu bieu (gom cao/thap nhat)."""
+        if len(bang) > 12:
+            top_sl = bang.sort_values("so_luong", ascending=False).head(10)
+            chon = pd.concat([bang.iloc[[0]], top_sl, bang.iloc[[-1]]]).drop_duplicates("venue")
+        else:
+            chon = bang
+        bang_sap = chon.sort_values("gia_trung_vi", ascending=True).reset_index(drop=True)
+
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
-        nhan = bang_sap["venue"].astype(str).tolist()
+        nhan = [
+            f"{v} (n={int(sl):,})"
+            for v, sl in zip(bang_sap["venue"].astype(str), bang_sap["so_luong"])
+        ]
         gia = bang_sap["gia_trung_vi"].to_numpy(dtype=float)
 
-        cac_cot = ax.barh(nhan, gia, color="#2f855a", edgecolor="#1c4532")
+        mau_sac = ["#2f855a"] * len(gia)
+        if len(mau_sac) >= 2:
+            mau_sac[0] = "#2b6cb0"
+            mau_sac[-1] = "#c53030"
+
+        cac_cot = ax.barh(nhan, gia, color=mau_sac, edgecolor="#1a202c", linewidth=0.7)
         max_gia = float(np.max(gia)) if gia.size > 0 else 1.0
         for cot, gt in zip(cac_cot, gia):
             ax.text(
@@ -128,15 +151,16 @@ class BoVeBieuDo:
             )
 
         ax.set_xlim(left=0, right=max_gia * 1.18)
-        ax.set_xlabel("Gia trung vi (USD)")
-        ax.set_ylabel("Loai dia diem (venue)")
-        ax.set_title("So sanh gia trung vi theo loai dia diem (USD, 1880-1980)")
+        ax.set_xlabel("Giá trung vị (USD)")
+        ax.set_ylabel("Loại địa điểm (số lượng quan sát)")
+        ax.set_title("Giá trung vị tại các loại địa điểm tiêu biểu và hai cực (USD, 1880–1980)")
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
+        self._trang_tri_truc(ax)
 
         return self._luu_hinh(fig, thu_muc / f"h2_gia_theo_venue.{self._dinh_dang}")
 
     def _ve_top_mon_pho_bien(self, bang: pd.DataFrame, thu_muc: Path) -> Path:
-        """Ve bieu do cot ngang da sap xep cho gia trung vi cua top mon an pho bien."""
+        """Ve bieu do cot ngang voi bang mau chuyen sac theo muc gia cho top mon pho bien."""
         bang_sap = bang.sort_values("gia_trung_vi", ascending=True).reset_index(drop=True)
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
         nhan = [
@@ -145,65 +169,76 @@ class BoVeBieuDo:
         ]
         gia = bang_sap["gia_trung_vi"].to_numpy(dtype=float)
 
-        cac_cot = ax.barh(nhan, gia, color="#dd6b20", edgecolor="#7b341e")
         max_gia = float(np.max(gia)) if gia.size > 0 else 1.0
+        bang_mau = plt.get_cmap("YlGnBu")
+        if max_gia > 0:
+            muc_mau = 0.35 + 0.55 * (gia / max_gia)
+        else:
+            muc_mau = np.full(len(gia), 0.55)
+        mau_cot = [bang_mau(float(m)) for m in muc_mau]
+
+        cac_cot = ax.barh(nhan, gia, color=mau_cot, edgecolor="#1a365d", linewidth=0.7, height=0.68)
         for cot, gt in zip(cac_cot, gia):
             ax.text(
                 gt + max_gia * 0.015,
                 cot.get_y() + cot.get_height() / 2,
-                f"{gt:.2f}",
+                f"{gt:.2f} USD",
                 va="center",
                 fontsize=9,
+                color="#1a202c",
             )
 
-        ax.set_xlim(left=0, right=max_gia * 1.15)
-        ax.set_xlabel("Gia trung vi (USD)")
-        ax.set_ylabel("Mon an (so luong quan sat)")
-        ax.set_title("Gia trung vi cua cac mon an pho bien nhat (USD)")
+        ax.set_xlim(left=0, right=max_gia * 1.18)
+        ax.set_xlabel("Giá trung vị (USD)")
+        ax.set_ylabel("Món ăn (số lượng quan sát)")
+        ax.set_title("Giá trung vị của 10 món ăn phổ biến nhất (USD, 1880–1980)")
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
+        self._trang_tri_truc(ax)
 
         return self._luu_hinh(fig, thu_muc / f"h3_top_mon_pho_bien.{self._dinh_dang}")
 
-    def _ve_ban_do_nhiet(
+    def _ve_gia_theo_thap_ky_tung_venue(
         self, bang_cheo: pd.DataFrame, bang_venue: pd.DataFrame, thu_muc: Path
     ) -> Path:
-        """Ve ban do nhiet gia trung vi (USD) theo thap ky va top 8 venue pho bien nhat."""
+        """Ve bieu do nhieu duong so sanh gia trung vi theo thap ky cho cac venue chinh."""
         thap_ky = bang_cheo["thap_ky"].to_numpy(dtype=int)
         top_venues = (
             bang_venue.sort_values("so_luong", ascending=False)
-            .head(8)["venue"]
+            .head(6)["venue"]
             .astype(str)
             .tolist()
         )
         cot_venue = [v for v in top_venues if v in bang_cheo.columns]
         if not cot_venue:
             cot_venue = [c for c in bang_cheo.columns if c != "thap_ky"]
-        ma_tran = bang_cheo[cot_venue].to_numpy(dtype=float)
 
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
-        bang_mau = plt.get_cmap("YlGnBu").copy()
-        bang_mau.set_bad(color="#f2f2f2")
-        hinh = ax.imshow(np.ma.masked_invalid(ma_tran), aspect="auto", cmap=bang_mau)
-        thanh_mau = fig.colorbar(hinh, ax=ax)
-        thanh_mau.set_label("Gia trung vi (USD)")
+        cac_mau = ["#1a365d", "#2f855a", "#dd6b20", "#9b2c2c", "#6b46c1", "#2b6cb0"]
+        for chi_so, ten_venue in enumerate(cot_venue):
+            gia = bang_cheo[ten_venue].to_numpy(dtype=float)
+            hop_le = ~np.isnan(gia)
+            if not hop_le.any():
+                continue
+            ax.plot(
+                thap_ky[hop_le],
+                gia[hop_le],
+                marker="o",
+                linewidth=2.0,
+                color=cac_mau[chi_so % len(cac_mau)],
+                label=ten_venue,
+            )
 
-        ax.set_xticks(np.arange(len(cot_venue)))
-        ax.set_xticklabels(cot_venue, rotation=25, ha="right")
-        ax.set_yticks(np.arange(len(thap_ky)))
-        ax.set_yticklabels([f"{nam}s" for nam in thap_ky])
-        ax.set_xlabel("Loai dia diem chinh (top 8 venue theo so luong)")
-        ax.set_ylabel("Thap ky")
-        ax.set_title("Ban do nhiet gia trung vi theo thap ky va top venue (USD)")
+        ax.set_xticks(thap_ky)
+        ax.set_xticklabels([f"{nam}s" for nam in thap_ky])
+        ax.set_ylim(bottom=0)
+        ax.set_xlabel("Thập kỷ")
+        ax.set_ylabel("Giá trung vị (USD)")
+        ax.set_title("Biến động giá trung vị theo thập kỷ tại từng loại địa điểm chính (USD)")
+        ax.grid(True, linestyle="--", alpha=0.4)
+        ax.legend(title="Loại địa điểm (venue)", loc="upper left")
+        self._trang_tri_truc(ax)
 
-        nguong_chu = float(np.nanmean(ma_tran)) if not np.isnan(ma_tran).all() else 0.0
-        for i in range(ma_tran.shape[0]):
-            for j in range(ma_tran.shape[1]):
-                val = ma_tran[i, j]
-                if not np.isnan(val):
-                    mau_chu = "white" if val > nguong_chu else "black"
-                    ax.text(j, i, f"{val:.2f}", ha="center", va="center", color=mau_chu, fontsize=9)
-
-        return self._luu_hinh(fig, thu_muc / f"h4_ban_do_nhiet_thap_ky_venue.{self._dinh_dang}")
+        return self._luu_hinh(fig, thu_muc / f"h4_gia_theo_thap_ky_tung_venue.{self._dinh_dang}")
 
     def _ve_phan_bo_gia_theo_venue(
         self, du_lieu: pd.DataFrame, bang_venue: pd.DataFrame, thu_muc: Path
@@ -221,12 +256,24 @@ class BoVeBieuDo:
             for v in top_venues
         ]
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
-        ax.boxplot(cac_day, orientation="horizontal", tick_labels=top_venues, showfliers=False)
+        hop = ax.boxplot(
+            cac_day,
+            orientation="horizontal",
+            tick_labels=top_venues,
+            showfliers=False,
+            patch_artist=True,
+            boxprops={"facecolor": "#bee3f8", "edgecolor": "#2b6cb0"},
+            medianprops={"color": "#c53030", "linewidth": 2.0},
+            whiskerprops={"color": "#2b6cb0"},
+            capprops={"color": "#2b6cb0"},
+        )
+        _ = hop
         ax.set_xlim(left=0)
-        ax.set_xlabel("Gia mon an (USD, bo qua ngoai lai cuc doan khi hien thi)")
-        ax.set_ylabel("Loai dia diem (venue)")
-        ax.set_title("Phan bo gia mon an theo cac loai dia diem chinh (USD)")
+        ax.set_xlabel("Giá món ăn (USD, ẩn ngoại lai cực đoan khi hiển thị)")
+        ax.set_ylabel("Loại địa điểm (venue)")
+        ax.set_title("Phân bố giá món ăn theo các loại địa điểm chính (USD)")
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
+        self._trang_tri_truc(ax)
 
         return self._luu_hinh(fig, thu_muc / f"h5_phan_bo_gia_theo_venue.{self._dinh_dang}")
 
@@ -255,7 +302,7 @@ class BoVeBieuDo:
             self._ve_gia_theo_thap_ky(bang_thap_ky, dich),
             self._ve_gia_theo_venue(bang_venue, dich),
             self._ve_top_mon_pho_bien(bang_mon, dich),
-            self._ve_ban_do_nhiet(bang_cheo, bang_venue, dich),
+            self._ve_gia_theo_thap_ky_tung_venue(bang_cheo, bang_venue, dich),
             self._ve_phan_bo_gia_theo_venue(du_lieu, bang_venue, dich),
         ]
 
@@ -271,7 +318,10 @@ class BoVeBieuDo:
         Ngoai le:
             Khong phat sinh ngoai le.
         """
-        return f"BoVeBieuDo(dpi={self._dpi}, kich_thuoc={self._kich_thuoc}, dinh_dang='{self._dinh_dang}')"
+        return (
+            f"BoVeBieuDo(dpi={self._dpi}, kich_thuoc={self._kich_thuoc}, "
+            f"dinh_dang='{self._dinh_dang}')"
+        )
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
