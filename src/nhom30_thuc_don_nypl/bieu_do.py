@@ -6,9 +6,6 @@ import logging
 from pathlib import Path
 
 import matplotlib
-
-matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -48,6 +45,8 @@ class BoVeBieuDo:
             LoiCauHinhError: khi thieu khoa trong muc `bieu_do`.
         """
         ch = cau_hinh if cau_hinh is not None else _tai_cau_hinh_mac_dinh()
+        if matplotlib.get_backend().lower() != "agg":
+            plt.switch_backend("Agg")
         self._phan_tich: BoPhanTich = phan_tich
         self._dpi: int = int(ch.dpi)
         kich_thuoc = ch.lay("bieu_do", "kich_thuoc_mac_dinh")
