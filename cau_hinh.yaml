@@ -137,8 +137,11 @@ lam_sach:
     "usd": "$"
   chuan_hoa_venue:
     commercial: "COMMERCIAL"
+    cmmercial: "COMMERCIAL"
     comm: "COMMERCIAL"
+    comm.: "COMMERCIAL"
     com: "COMMERCIAL"
+    com.: "COMMERCIAL"
     restaurant: "RESTAURANT"
     hotel: "HOTEL"
     steamship: "STEAMSHIP"
@@ -146,6 +149,11 @@ lam_sach:
     railroad: "RAILROAD"
     rr: "RAILROAD"
     club: "CLUB"
+    nav: "NAV"
+    nav; (?: "NAV"
+    naval: "NAV"
+    soc: "SOC"
+    soc?: "SOC"
     other: "OTHER"
 
 phan_tich:
