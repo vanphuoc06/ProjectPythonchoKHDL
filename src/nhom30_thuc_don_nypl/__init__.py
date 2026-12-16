@@ -1,6 +1,15 @@
 """Goi ma nguon phan tich thuc don lich su NYPL (MTH10605 - Nhom 30)."""
 
-from .nap import nap_du_lieu
+from .bieu_do import ve_bieu_do
 from .lam_sach import lam_sach, thong_ke_lam_sach
+from .nap import nap_du_lieu
+from .phan_tich import tong_hop, tra_loi_cau_hoi
 
-__all__ = ["nap_du_lieu", "lam_sach", "thong_ke_lam_sach"]
+__all__ = [
+    "nap_du_lieu",
+    "lam_sach",
+    "thong_ke_lam_sach",
+    "tong_hop",
+    "tra_loi_cau_hoi",
+    "ve_bieu_do",
+]
