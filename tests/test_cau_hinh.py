@@ -195,3 +195,45 @@ def test_eq_va_repr(du_lieu):
     assert a == b
     assert a != CauHinh(_sua(du_lieu, "du_an", "seed", 2))
     assert "seed=1" in repr(a)
+
+
+@pytest.mark.parametrize("khoa", ["top_n_mon_pho_bien", "so_luong_toi_thieu_moi_nhom"])
+@pytest.mark.parametrize("gia_tri", [0, -3, True, "10"])
+def test_khoi_tao_phan_tich_nguong_nguyen_khong_hop_le(du_lieu, khoa, gia_tri):
+    """Kiem tra phat LoiCauHinhError khi top_n hoac nguong nhom khong la so nguyen duong."""
+    with pytest.raises(LoiCauHinhError):
+        CauHinh(_sua(du_lieu, "phan_tich", khoa, gia_tri))
+
+
+@pytest.mark.parametrize("gia_tri", [-0.1, float("nan"), float("inf"), True, "0"])
+def test_khoi_tao_phan_tich_gia_toi_thieu_sai(du_lieu, gia_tri):
+    """Kiem tra phat LoiCauHinhError khi gia_toi_thieu am, khong huu han hoac sai kieu."""
+    with pytest.raises(LoiCauHinhError):
+        CauHinh(_sua(du_lieu, "phan_tich", "gia_toi_thieu", gia_tri))
+
+
+@pytest.mark.parametrize("gia_tri", [[], ["price", "price"], "price", [""]])
+def test_khoi_tao_phan_tich_cot_bat_buoc_sai(du_lieu, gia_tri):
+    """Kiem tra phat LoiCauHinhError khi cot_bat_buoc rong, trung hoac sai kieu."""
+    with pytest.raises(LoiCauHinhError):
+        CauHinh(_sua(du_lieu, "phan_tich", "cot_bat_buoc", gia_tri))
+
+
+def test_khoi_tao_phan_tich_tep_bang_sai(du_lieu):
+    """Kiem tra chan tep_bang thieu khoa, trung ten, khong phai csv hoac thoat thu muc."""
+    tep_hop_le = {
+        "theo_thap_ky": "b1.csv",
+        "theo_venue": "b2.csv",
+        "top_mon": "b3.csv",
+        "thap_ky_venue": "b4.csv",
+    }
+    assert CauHinh(_sua(du_lieu, "phan_tich", "tep_bang", tep_hop_le)).lay("phan_tich", "tep_bang")
+
+    for ban_hong in (
+        {"theo_thap_ky": "b1.csv"},
+        {**tep_hop_le, "top_mon": "b1.csv"},
+        {**tep_hop_le, "top_mon": "../b3.csv"},
+        {**tep_hop_le, "top_mon": "b3.txt"},
+    ):
+        with pytest.raises(LoiCauHinhError):
+            CauHinh(_sua(du_lieu, "phan_tich", "tep_bang", ban_hong))

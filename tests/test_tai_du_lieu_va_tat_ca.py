@@ -27,6 +27,8 @@ def _tao_kho_tam(tmp_path: Path) -> tuple[Path, Path]:
     shutil.copytree(THU_MUC_MAU, tmp_path / "data" / "raw")
     with (GOC_KHO / "cau_hinh.yaml").open(encoding="utf-8") as f:
         du_lieu = yaml.safe_load(f)
+    # Du lieu mau chi co 6 dong (< 100 KB) nen dat nguong nhom = 1 trong cau hinh tam
+    du_lieu["phan_tich"]["so_luong_toi_thieu_moi_nhom"] = 1
     tep_yaml = tmp_path / "cau_hinh_tam.yaml"
     tep_yaml.write_text(yaml.safe_dump(du_lieu, sort_keys=False), encoding="utf-8")
     return tmp_path, tep_yaml

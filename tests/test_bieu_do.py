@@ -16,20 +16,22 @@ from nhom30_thuc_don_nypl.lop_co_so import (
 
 
 def _tao_bang_ve_mau() -> pd.DataFrame:
-    """Tao bang da lam sach nho de kiem thu ve 5 bieu do."""
+    """Tao bang da lam sach du nguong (>= 30 moi venue) de kiem thu ve 5 bieu do."""
+    so_lan = 15
+    n = 4 * so_lan
     return pd.DataFrame(
         {
-            "menu_item_id": [1, 2, 3, 4],
-            "menu_page_id": [101, 102, 103, 104],
-            "menu_id": [10, 20, 30, 40],
-            "dish_id": [1001, 1002, 1001, 1002],
-            "dish_name": ["Coffee", "Soup", "Coffee", "Soup"],
-            "price": [0.15, 0.35, 0.75, 1.25],
-            "high_price": [0.20, 0.45, 0.90, 1.50],
-            "menu_date": ["1900-01-01", "1905-05-01", "1950-06-01", "1955-08-01"],
-            "currency": ["Dollars", "Dollars", "Dollars", "Dollars"],
-            "currency_symbol": ["$", "$", "$", "$"],
-            "venue": ["COMMERCIAL", "HOTEL", "COMMERCIAL", "HOTEL"],
+            "menu_item_id": list(range(1, n + 1)),
+            "menu_page_id": list(range(101, 101 + n)),
+            "menu_id": [10, 20, 30, 40] * so_lan,
+            "dish_id": [1001, 1002, 1001, 1002] * so_lan,
+            "dish_name": ["Coffee", "Soup", "Coffee", "Soup"] * so_lan,
+            "price": [0.15, 0.35, 0.75, 1.25] * so_lan,
+            "high_price": [0.20, 0.45, 0.90, 1.50] * so_lan,
+            "menu_date": ["1900-01-01", "1905-05-01", "1950-06-01", "1955-08-01"] * so_lan,
+            "currency": ["Dollars", "Dollars", "Dollars", "Dollars"] * so_lan,
+            "currency_symbol": ["$", "$", "$", "$"] * so_lan,
+            "venue": ["COMMERCIAL", "HOTEL", "COMMERCIAL", "HOTEL"] * so_lan,
         }
     )
 
