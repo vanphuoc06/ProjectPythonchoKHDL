@@ -213,6 +213,17 @@ def _chay_nap(
     return tep_trung_gian, so_vao
 
 
+def _doc_csv_co_ngay(cau_hinh: CauHinh, tep: Path) -> pd.DataFrame:
+    """Doc CSV bang du lieu voi cot ngay duoc giu dang chuoi de tranh ep float64 khi chi co nam."""
+    cot_ngay = str(cau_hinh.lay("lam_sach", "cot_ngay"))
+    return pd.read_csv(
+        tep,
+        encoding=cau_hinh.ma_hoa_nap,
+        dtype={cot_ngay: "string"},
+        low_memory=False,
+    )
+
+
 def _chay_lam_sach(
     cau_hinh: CauHinh,
     tep_vao: Path,
@@ -231,7 +242,7 @@ def _chay_lam_sach(
         "Bat dau giai doan lam-sach: tep_vao=%s",
         _duong_dan_tuong_doi_posix(tep_vao, goc),
     )
-    truoc = pd.read_csv(tep_vao, encoding=cau_hinh.ma_hoa_nap, low_memory=False)
+    truoc = _doc_csv_co_ngay(cau_hinh, tep_vao)
     bo = BoLamSach(truoc, cau_hinh)
     sau = bo.chay()
     thong_ke = bo.thong_ke(truoc, sau)
@@ -258,7 +269,7 @@ def _doc_du_lieu_sach(cau_hinh: CauHinh, tep_sach: Path) -> pd.DataFrame:
             "Khong tim thay CSV da lam sach; hay chay '--giai-doan lam-sach' truoc.",
             tep=tep_sach,
         )
-    return pd.read_csv(tep_sach, encoding=cau_hinh.ma_hoa_nap, low_memory=False)
+    return _doc_csv_co_ngay(cau_hinh, tep_sach)
 
 
 def _chay_phan_tich(

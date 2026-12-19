@@ -294,3 +294,28 @@ def test_chay_nhat_ky_ghi_moi_va_dung_duong_dan_tuong_doi(tmp_path, capsys):
     assert "thu_muc_raw=data/raw" in noi_dung
     assert "tep_ra=data/interim/nypl_hop_nhat.csv" in noi_dung
     assert str(goc) not in noi_dung
+
+
+def test_chay_giu_ngay_chi_co_nam_khi_co_o_trong(tmp_path, capsys):
+    """End-to-end nap->lam-sach->phan-tich giu duoc date chi co nam kem o trong."""
+    goc, tep_yaml = _tao_kho_tam(tmp_path, {"phan_tich": {"so_luong_toi_thieu_moi_nhom": 1}})
+    tep_menu = goc / "data" / "raw" / "Menu.csv"
+    menu_df = pd.read_csv(tep_menu, dtype={"date": "string"})
+    menu_df["date"] = ["1905", "1912", ""]
+    menu_df.to_csv(tep_menu, index=False)
+
+    for gd in ("nap", "lam-sach", "phan-tich"):
+        ma = chay.main(["--giai-doan", gd, "--cau-hinh", tep_yaml.name], thu_muc_goc=goc)
+        _ = capsys.readouterr()
+        assert ma == 0
+
+    sach = pd.read_csv(goc / "data" / "processed" / "nypl_sach.csv", dtype={"menu_date": "string"})
+    ngay_1905 = sach.loc[sach["menu_id"] == 10, "menu_date"]
+    ngay_1912 = sach.loc[sach["menu_id"] == 20, "menu_date"]
+    ngay_trong = sach.loc[sach["menu_id"] == 30, "menu_date"]
+    assert not ngay_1905.empty and ngay_1905.str.startswith("1905-").all()
+    assert not ngay_1912.empty and ngay_1912.str.startswith("1912-").all()
+    assert not ngay_trong.empty and ngay_trong.isna().all()
+
+    b1 = pd.read_csv(goc / "ket_qua" / "bang" / "b1_gia_theo_thap_ky.csv")
+    assert set(b1["thap_ky"]) == {1900, 1910}
