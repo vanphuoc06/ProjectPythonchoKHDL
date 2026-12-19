@@ -7,6 +7,8 @@ from pathlib import Path
 
 import matplotlib
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
@@ -119,12 +121,22 @@ class BoVeBieuDo:
 
     def _ve_gia_theo_venue(self, bang: pd.DataFrame, thu_muc: Path) -> Path:
         """Ve bieu do cot ngang gon dep cho cac venue tieu bieu (gom cao/thap nhat)."""
+        gia_toan_bang = bang["gia_trung_vi"].to_numpy(dtype=float)
+        gia_cao_nhat = float(np.max(gia_toan_bang))
+        gia_thap_nhat = float(np.min(gia_toan_bang))
+        la_cao = np.isclose(gia_toan_bang, gia_cao_nhat, rtol=0.0, atol=1e-9)
+        la_thap = np.isclose(gia_toan_bang, gia_thap_nhat, rtol=0.0, atol=1e-9)
+
         if len(bang) > 12:
             top_sl = bang.sort_values("so_luong", ascending=False).head(10)
-            chon = pd.concat([bang.iloc[[0]], top_sl, bang.iloc[[-1]]]).drop_duplicates("venue")
+            chon = pd.concat([bang.loc[la_cao], top_sl, bang.loc[la_thap]]).drop_duplicates(
+                "venue"
+            )
         else:
             chon = bang
-        bang_sap = chon.sort_values("gia_trung_vi", ascending=True).reset_index(drop=True)
+        bang_sap = chon.sort_values(
+            ["gia_trung_vi", "venue"], ascending=[True, False]
+        ).reset_index(drop=True)
 
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
         nhan = [
@@ -133,10 +145,21 @@ class BoVeBieuDo:
         ]
         gia = bang_sap["gia_trung_vi"].to_numpy(dtype=float)
 
-        mau_sac = ["#2f855a"] * len(gia)
-        if len(mau_sac) >= 2:
-            mau_sac[0] = "#2b6cb0"
-            mau_sac[-1] = "#c53030"
+        mau_cao = "#c53030"
+        mau_thap = "#2b6cb0"
+        mau_thuong = "#2f855a"
+        mau_sac: list[str] = []
+        co_cao = co_thap = co_thuong = False
+        for g in gia:
+            if np.isclose(g, gia_cao_nhat, rtol=0.0, atol=1e-9):
+                mau_sac.append(mau_cao)
+                co_cao = True
+            elif np.isclose(g, gia_thap_nhat, rtol=0.0, atol=1e-9):
+                mau_sac.append(mau_thap)
+                co_thap = True
+            else:
+                mau_sac.append(mau_thuong)
+                co_thuong = True
 
         cac_cot = ax.barh(nhan, gia, color=mau_sac, edgecolor="#1a202c", linewidth=0.7)
         max_gia = float(np.max(gia)) if gia.size > 0 else 1.0
@@ -148,6 +171,18 @@ class BoVeBieuDo:
                 va="center",
                 fontsize=9,
             )
+
+        chu_giai: list[Patch] = []
+        if co_cao:
+            chu_giai.append(Patch(facecolor=mau_cao, edgecolor="#1a202c", label="Cao nhất"))
+        if co_thuong:
+            chu_giai.append(
+                Patch(facecolor=mau_thuong, edgecolor="#1a202c", label="Nhóm tiêu biểu")
+            )
+        if co_thap:
+            chu_giai.append(Patch(facecolor=mau_thap, edgecolor="#1a202c", label="Thấp nhất"))
+        if chu_giai:
+            ax.legend(handles=chu_giai, loc="lower right", frameon=True)
 
         ax.set_xlim(left=0, right=max_gia * 1.18)
         ax.set_xlabel("Giá trung vị (USD)")
@@ -186,6 +221,13 @@ class BoVeBieuDo:
                 fontsize=9,
                 color="#1a202c",
             )
+
+        chu_giai = [
+            Patch(facecolor=bang_mau(0.35), edgecolor="#1a365d", label="Mức giá thấp"),
+            Patch(facecolor=bang_mau(0.625), edgecolor="#1a365d", label="Mức giá trung bình"),
+            Patch(facecolor=bang_mau(0.90), edgecolor="#1a365d", label="Mức giá cao"),
+        ]
+        ax.legend(handles=chu_giai, loc="lower right", frameon=True)
 
         ax.set_xlim(left=0, right=max_gia * 1.18)
         ax.set_xlabel("Giá trung vị (USD)")
@@ -255,7 +297,7 @@ class BoVeBieuDo:
             for v in top_venues
         ]
         fig, ax = plt.subplots(figsize=self._kich_thuoc)
-        hop = ax.boxplot(
+        ax.boxplot(
             cac_day,
             orientation="horizontal",
             tick_labels=top_venues,
@@ -266,7 +308,12 @@ class BoVeBieuDo:
             whiskerprops={"color": "#2b6cb0"},
             capprops={"color": "#2b6cb0"},
         )
-        _ = hop
+        chu_giai = [
+            Patch(facecolor="#bee3f8", edgecolor="#2b6cb0", label="Khoảng tứ phân vị (Q25–Q75)"),
+            Line2D([0], [0], color="#c53030", linewidth=2.0, label="Giá trung vị"),
+            Line2D([0], [0], color="#2b6cb0", linewidth=1.5, label="Râu biểu đồ (1,5 × IQR)"),
+        ]
+        ax.legend(handles=chu_giai, loc="lower right", frameon=True)
         ax.set_xlim(left=0)
         ax.set_xlabel("Giá món ăn (USD, ẩn ngoại lai cực đoan khi hiển thị)")
         ax.set_ylabel("Loại địa điểm (venue)")
