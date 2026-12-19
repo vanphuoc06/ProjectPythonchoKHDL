@@ -224,12 +224,7 @@ def test_chay_bat_loi_ghi_tep_oserror(tmp_path, capsys):
 
 
 def test_chay_giai_doan_cho_va_tham_so_sai(capsys):
-    """Kiem tra giai doan chua cai dat thoat ma 1 va tham so sai thoat khac 0."""
-    ma = chay.main(["--giai-doan", "tat-ca"])
-    ket_qua_in = capsys.readouterr()
-    assert ma == 1
-    assert "chua duoc cai dat" in ket_qua_in.err
-
+    """Kiem tra tham so --giai-doan khong hop le thoat ma khac 0 va khong lo traceback."""
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(sys.path)
     tien_trinh = subprocess.run(

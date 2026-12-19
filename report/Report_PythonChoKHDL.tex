@@ -1,0 +1,141 @@
+\documentclass[a4paper, 12pt]{article}
+
+% --- Language and Encoding ---
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english, vietnamese]{babel} % English and Vietnamese support
+\usepackage{pgf-umlcd}
+% --- Math Packages ---
+\usepackage{amsmath, amsthm, amsfonts, amssymb}
+\usepackage[most]{tcolorbox}
+% --- Layout and Formatting ---
+\usepackage[left=2.5cm, right=2.0cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% --- Tables and Figures ---
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{float}
+
+% --- Utilities and Code ---
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usepackage[colorlinks=true]{hyperref} % Clickable links
+
+% ======================== LISTINGS STYLE ========================
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+\definecolor{keywordblue}{rgb}{0.0,0.0,0.7}
+
+\lstdefinestyle{cppstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{keywordblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    language=C++,
+    frame=single,
+    rulecolor=\color{codegray},
+    xleftmargin=1.5em,
+    framexleftmargin=1em,
+    morekeywords={string, vector, Portfolio, Stock, Session, PortfolioStats}
+}
+\lstset{style=cppstyle}
+
+% ======================== HEADER / FOOTER ========================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Python cho Khoa học dữ liệu}
+\fancyhead[R]{\small Báo cáo đồ án  }
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ======================== HYPERREF ========================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black,
+}
+
+\begin{document}
+
+% ======================== TRANG BÌA ========================
+\begin{titlepage}
+    \centering
+
+    \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=0.5pt]
+        ([xshift=1cm,yshift=-1cm]current page.north west)
+        rectangle
+        ([xshift=-1cm,yshift=1cm]current page.south east);
+    \end{tikzpicture}
+
+
+    {\Large \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}}\\[0.3cm]
+    {\large \textbf{ĐẠI HỌC QUỐC GIA TP.HCM}}\\[1.8cm]
+
+    \includegraphics[width=8cm]{logo.png}\\[0.5cm]
+
+    {\Huge \textbf{Báo cáo đồ án  }}\\[0.7cm]
+    {\large \textbf{Môn học:} Python cho Khoa học dữ liệu }\\[1.5cm]
+
+    {\large \textbf{Sinh viên thực hiện:}}\\[0.3cm]
+
+    \begin{center}
+    \begin{tabular}{ll}
+    \textbf{Nguyễn Thành Tín} & 24280110 \\
+    \textbf{Nguyễn Giao Thiên Phúc} & 24280040 \\
+        \textbf{Ngô Văn Phước} & 24280041 \\
+    \end{tabular}
+    \end{center}
+
+    \vfill
+
+    {\large TP.HCM, 2026}
+\end{titlepage}
+% ======================== MỤC LỤC ========================
+\tableofcontents
+\newpage
+
+% ================================================================
+%                       PHẦN 1: GIỚI THIỆU
+% ================================================================
+
+
+\vspace{0.5cm}
+\begin{center}
+    \textbf{--- HẾT ---}
+\end{center}
+\vspace{0.5cm}
+
+
+
+\end{document}
+

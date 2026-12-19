@@ -37,69 +37,72 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
    python -m pip install -r requirements.txt
    ```
 
-3. **Chuẩn bị dữ liệu thô (`data/raw/`)**:
-   Tải [bản xuất CSV ngày 01/08/2021 (`2021_08_01_07_01_17_data.tgz`)](https://s3.amazonaws.com/menusdata.nypl.org/gzips/2021_08_01_07_01_17_data.tgz), giải nén và đặt trực tiếp 4 tệp `Menu.csv`, `MenuPage.csv`, `Dish.csv`, `MenuItem.csv` vào thư mục `data/raw/` (chỉ đọc, giữ nguyên tên và nội dung tệp gốc).
+3. **Chạy toàn bộ pipeline (tự động tải dữ liệu thô về `data/raw/` nếu chưa có)**:
+   Dữ liệu thô không đưa lên GitHub. Khi chạy lệnh sau lần đầu (có kết nối mạng), lớp `BoTaiDuLieu` sẽ tự động tải tệp [bản xuất CSV ngày 01/08/2021 (`2021_08_01_07_01_17_data.tgz`)](https://s3.amazonaws.com/menusdata.nypl.org/gzips/2021_08_01_07_01_17_data.tgz) và giải nén 4 tệp `Menu.csv`, `MenuPage.csv`, `Dish.csv`, `MenuItem.csv` vào `data/raw/` (chỉ đọc). Các lần chạy sau đọc trực tiếp từ bộ đệm `data/raw/` không cần mạng:
+   ```powershell
+   python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
+   ```
+   Khi hoàn tất, chương trình lần lượt in `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do`, `[xong] tat-ca`, ghi đầy đủ bảng CSV vào `ket_qua/bang/`, 5 biểu đồ PNG (`150 dpi`) vào `ket_qua/hinh/`, tệp tổng hợp `ket_qua/tom_tat.json` và nhật ký chi tiết vào `ket_qua/nhat_ky.log`.
 
-4. **Chạy giai đoạn nạp và hợp nhất dữ liệu**:
+4. **Hoặc chạy từng giai đoạn riêng lẻ**:
    ```powershell
    python chay.py --giai-doan nap --cau-hinh cau_hinh.yaml
-   ```
-   Khi hoàn tất, chương trình in `[xong] nap`, xuất bảng hợp nhất ra `data/interim/nypl_hop_nhat.csv` và ghi chi tiết số dòng vào/ra/loại cùng số dòng không khớp vào `ket_qua/nhat_ky.log`. Để xem khảo sát chất lượng dữ liệu ban đầu sau khi ghép, mở `notebooks/1.0-khao-sat-ban-dau.ipynb` bằng kernel `.venv` và chạy các ô theo thứ tự.
-
-5. **Chạy giai đoạn làm sạch dữ liệu** (cần chạy xong bước 4 trước):
-   ```powershell
    python chay.py --giai-doan lam-sach --cau-hinh cau_hinh.yaml
+   python chay.py --giai-doan phan-tich --cau-hinh cau_hinh.yaml
+   python chay.py --giai-doan bieu-do --cau-hinh cau_hinh.yaml
    ```
-   Chương trình đọc `data/interim/nypl_hop_nhat.csv`, ghi dữ liệu sạch ra `data/processed/nypl_sach.csv` và chỉ in `[xong] lam-sach` ra màn hình. Số liệu xử lý được ghi vào `ket_qua/nhat_ky.log` ở hai dòng `Thong ke lam sach` (4 chỉ số: giá trị thiếu, bản ghi trùng, sai kiểu, danh mục chuẩn hoá) và `Chi tiet truoc/sau`.
+   Để xem khảo sát chất lượng dữ liệu ban đầu sau khi ghép, mở `notebooks/1.0-khao-sat-ban-dau.ipynb` bằng kernel `.venv` và chạy các ô theo thứ tự.
 
-   *(Các lệnh chạy giai đoạn `phan-tich`, `bieu-do` và chạy toàn bộ `--giai-doan tat-ca` do thành viên phụ trách bổ sung).*
-
-6. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
+5. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
    ```powershell
-   pytest -q tests/test_cau_hinh.py tests/test_nap.py tests/test_chay.py tests/test_lam_sach.py
+   pytest -q
+9cb3b19bd040c5a04cf7b7ebfbe000f341175
    ```
 
 ## Cau truc thu muc
 
-Khung thư mục chuẩn của dự án và các tệp thuộc phần cấu hình, nạp, hợp nhất, khảo sát dữ liệu ban đầu và làm sạch:
-
 ```text
 Menu---Python-cho-KHDL/
-├── README.md                         # Mô tả dự án và hướng dẫn chạy
-├── PHAN_CONG.md                      # Bảng phân công công việc của nhóm
-├── requirements.txt                  # Danh sách thư viện phụ thuộc
-├── cau_hinh.yaml                     # Đường dẫn tương đối, tham số, quy tắc xử lý và seed
-├── chay.py                           # Điểm vào duy nhất của chương trình (argparse)
-├── .gitignore                        # Loại trừ data/, .venv/, __pycache__/, ket_qua/
+├── README.md                              # Mô tả dự án và hướng dẫn chạy
+├── PHAN_CONG.md                           # Bảng phân công công việc và số commit
+├── requirements.txt                       # Danh sách thư viện phụ thuộc
+├── cau_hinh.yaml                          # Đường dẫn tương đối, tham số, quy tắc xử lý và seed
+├── chay.py                                # Điểm vào duy nhất của chương trình (argparse)
+├── .gitignore                             # Loại trừ data/, .venv/, __pycache__/, ket_qua/
 ├── data/
-│   ├── raw/                          # Bốn tệp CSV gốc NYPL, CHỈ ĐỌC
-│   ├── external/                     # Bảng tra cứu ngoài (nếu có)
-│   ├── interim/                      # Bảng hợp nhất trung gian sinh ra từ khâu nạp
-│   └── processed/                    # Dữ liệu sạch dùng cho khâu phân tích
+│   ├── raw/                               # Bốn tệp CSV gốc NYPL (tự động tải), CHỈ ĐỌC
+│   ├── external/                          # Bảng tra cứu ngoài (nếu có)
+│   ├── interim/                           # Bảng hợp nhất trung gian sinh ra từ khâu nạp
+│   └── processed/                         # Dữ liệu sạch dùng cho khâu phân tích
 ├── src/
 │   └── nhom30_thuc_don_nypl/
-│       ├── __init__.py               # Xuất các hàm giao diện công khai của gói
-│       ├── cau_hinh.py               # Đọc và kiểm tra hợp lệ cau_hinh.yaml
-│       ├── lop_co_so.py              # Lớp trừu tượng NguonDuLieu và cây ngoại lệ riêng
-│       ├── nap.py                    # Các lớp đọc CSV, BoHopNhat và hàm nap_du_lieu
-│       └── lam_sach.py               # Lớp BoLamSach, hàm lam_sach và thong_ke_lam_sach
+│       ├── __init__.py                    # Xuất 6 hàm giao diện công khai của gói
+│       ├── cau_hinh.py                    # Đọc và kiểm tra hợp lệ cau_hinh.yaml
+│       ├── lop_co_so.py                   # Lớp trừu tượng NguonDuLieu và cây ngoại lệ riêng
+│       ├── tai_du_lieu.py                 # BoTaiDuLieu tự động tải và giải nén dữ liệu NYPL
+│       ├── nap.py                         # Các lớp đọc CSV, BoHopNhat và hàm nap_du_lieu
+│       ├── lam_sach.py                    # Lớp BoLamSach, hàm lam_sach và thong_ke_lam_sach
+│       ├── phan_tich.py                   # Lớp BoPhanTich, hàm tong_hop và tra_loi_cau_hoi
+│       └── bieu_do.py                     # Lớp BoVeBieuDo và hàm ve_bieu_do
 ├── tests/
-│   ├── du_lieu_mau/                  # Các tệp CSV mẫu dưới 100 KB (kể cả mau_lam_sach.csv) cho kiểm thử offline
-│   ├── conftest.py                   # Thiết lập đường dẫn nhập gói từ src/ khi chạy pytest
-│   ├── test_cau_hinh.py              # Kiểm thử lớp CauHinh và các ca biên YAML
-│   ├── test_nap.py                   # Kiểm thử nap_du_lieu, BoHopNhat và các ca biên
-│   ├── test_chay.py                  # Kiểm thử giao diện dòng lệnh chay.py giai đoạn nap
-│   └── test_lam_sach.py              # Kiểm thử lam_sach, thong_ke_lam_sach và các ca biên
+│   ├── du_lieu_mau/                       # Các tệp CSV mẫu dưới 100 KB cho kiểm thử offline
+│   ├── conftest.py                        # Thiết lập đường dẫn nhập gói từ src/ khi chạy pytest
+│   ├── test_cau_hinh.py                   # Kiểm thử lớp CauHinh và các ca biên YAML
+│   ├── test_nap.py                        # Kiểm thử nap_du_lieu, BoHopNhat và các ca biên
+│   ├── test_lam_sach.py                   # Kiểm thử lam_sach, thong_ke_lam_sach và bất biến
+│   ├── test_phan_tich.py                  # Kiểm thử tong_hop, tra_loi_cau_hoi và các ca biên
+│   ├── test_bieu_do.py                    # Kiểm thử ve_bieu_do và các ca biên
+│   ├── test_tai_du_lieu_va_tat_ca.py      # Kiểm thử BoTaiDuLieu và luồng --giai-doan tat-ca
+│   └── test_chay.py                       # Kiểm thử giao diện dòng lệnh chay.py
 ├── notebooks/
-│   └── 1.0-khao-sat-ban-dau.ipynb    # Khảo sát chất lượng bảng hợp nhất trước làm sạch
+│   └── 1.0-khao-sat-ban-dau.ipynb         # Khảo sát chất lượng bảng hợp nhất trước làm sạch
 ├── ket_qua/
-│   ├── hinh/                         # Thư mục chứa biểu đồ PNG đầu ra
-│   ├── bang/                         # Thư mục chứa bảng tổng hợp CSV đầu ra
-│   └── nhat_ky.log                   # Nhật ký thực thi ghi bằng logging
-└── tai_lieu/                         # Báo cáo, trình chiếu và từ điển dữ liệu của nhóm
+│   ├── hinh/                              # Biểu đồ PNG đầu ra (>= 150 dpi)
+│   ├── bang/                              # Bảng tổng hợp CSV đầu ra
+│   ├── tom_tat.json                       # Tệp tổng hợp kết quả UTF-8
+│   └── nhat_ky.log                        # Nhật ký thực thi ghi bằng logging
+└── tai_lieu/                              # Báo cáo, trình chiếu và từ điển dữ liệu của nhóm
 ```
-
-*(Các mô-đun phân tích, vẽ biểu đồ, kiểm thử tương ứng và tệp trong `tai_lieu/` do các thành viên phụ trách bổ sung).*
 
 ## Danh sach lop
 
@@ -107,38 +110,44 @@ Menu---Python-cho-KHDL/
 |---|---|---|
 | `CauHinh` | `src/nhom30_thuc_don_nypl/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ và cung cấp tập trung các đường dẫn tương đối, tham số từ `cau_hinh.yaml`. |
 | `NguonDuLieu` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Lớp trừu tượng (`ABC`) định nghĩa giao diện `doc()` và các phép kiểm tra bảng rỗng, thiếu cột, cột toàn giá trị thiếu. |
+| `BoTaiDuLieu` | `src/nhom30_thuc_don_nypl/tai_du_lieu.py` | Tự động tải và giải nén bộ dữ liệu NYPL vào `data/raw/` khi thiếu tệp, bỏ qua nếu đã có sẵn trong bộ đệm. |
 | `NguonCsvDanhMuc` | `src/nhom30_thuc_don_nypl/nap.py` | Lớp con kế thừa `NguonDuLieu` đọc các bảng danh mục (`Menu`, `MenuPage`, `Dish`), kiểm tra khóa chính duy nhất và chuẩn hóa tên cột. |
 | `NguonCsvMonTrenTrang` | `src/nhom30_thuc_don_nypl/nap.py` | Lớp con kế thừa `NguonDuLieu` đọc bảng `MenuItem`, kiểm tra khóa tham chiếu và giữ nguyên cột giá gốc cho bước làm sạch. |
 | `BoHopNhat` | `src/nhom30_thuc_don_nypl/nap.py` | Chứa 4 đối tượng `NguonDuLieu` để ghép tuần tự các bảng theo khóa và đếm số dòng không khớp ở từng bước. |
+| `BoLamSach` | `src/nhom30_thuc_don_nypl/lam_sach.py` | Nhận bảng hợp nhất và `CauHinh`, làm sạch theo quy tắc trong `cau_hinh.yaml` (thiếu, trùng, sai kiểu/miền, danh mục) mà không sửa bảng đầu vào. |
+| `BoPhanTich` | `src/nhom30_thuc_don_nypl/phan_tich.py` | Lọc tập dữ liệu mục tiêu USD 1880–1980, tổng hợp thống kê mô tả bằng NumPy/pandas và trả lời câu hỏi phân tích. |
+| `BoVeBieuDo` | `src/nhom30_thuc_don_nypl/bieu_do.py` | Chứa `BoPhanTich` và `CauHinh` để dựng và xuất 5 biểu đồ PNG (`>= 150 dpi`) vào `ket_qua/hinh/`. |
 | `LoiDuAnError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Lớp ngoại lệ gốc kế thừa `Exception`, lưu thông điệp lỗi kèm ngữ cảnh tệp và cột liên quan. |
 | `LoiCauHinhError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi tệp cấu hình YAML thiếu, sai cú pháp, chứa đường dẫn tuyệt đối hoặc tham số ngoài miền hợp lệ. |
-| `LoiNapDuLieuError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi không đọc được tệp nguồn, khóa chính bị trùng/thiếu hoặc vi phạm quan hệ ghép nhiều–một. |
+| `LoiNapDuLieuError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi không đọc/tải được tệp nguồn, khóa chính bị trùng/thiếu hoặc vi phạm quan hệ ghép nhiều–một. |
 | `BangRongError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi bảng dữ liệu đầu vào không có dòng dữ liệu nào. |
 | `ThieuCotError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi bảng dữ liệu thiếu một hoặc nhiều cột bắt buộc theo hợp đồng dữ liệu. |
 | `CotToanThieuError` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Báo lỗi khi một cột bắt buộc chỉ chứa toàn giá trị thiếu (`NaN`/`None`). |
-| `BoLamSach` | `src/nhom30_thuc_don_nypl/lam_sach.py` | Nhận bảng hợp nhất và `CauHinh`, làm sạch theo quy tắc trong `cau_hinh.yaml` (thiếu, trùng, sai kiểu/miền, danh mục) mà không sửa bảng đầu vào; hai hàm bọc ngoài là `lam_sach` và `thong_ke_lam_sach`. |
-
-*(Các lớp thuộc khâu phân tích và vẽ biểu đồ do thành viên phụ trách mô-đun tương ứng bổ sung).*
 
 ## Quyet dinh lam sach du lieu
 
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 |---|---|---|
-| **Giá trị thiếu**: ô trống (`NaN`) và các chuỗi giữ chỗ như `""`, `N/A`, `NULL`, `None`, `Unknown`, `-` (danh sách ở `lam_sach.gia_tri_thieu_chuoi`). Lần chạy hiện tại: **5.270.537** ô thiếu trước làm sạch và 5.377.960 ô sau làm sạch (tăng vì các ô sai kiểu hoặc ngoài miền được đưa về thiếu). | Đưa mọi chuỗi giữ chỗ về `NaN` và **không điền bù**. Cột toàn giá trị thiếu được giữ nguyên, không báo lỗi. | Câu hỏi dùng **trung vị** giá; điền bù bằng trung vị hay giá trị cố định sẽ làm lệch chính đại lượng cần đo. Xoá cả dòng thiếu thì mất cả những cột khác của dòng vẫn dùng được, nên khâu phân tích tự lọc theo cột nó cần. |
-| **Bản ghi trùng**: cùng một món (`dish_id`) lặp lại trên cùng một trang (`menu_page_id`). Lần chạy hiện tại: **20.124** dòng trùng, từ 1.332.278 còn 1.312.154 dòng. | Giữ dòng đầu tiên, bỏ các dòng sau theo khoá `lam_sach.cot_khu_trung`. Dòng có khoá thiếu (ví dụ `dish_id` rỗng) **không** bị coi là trùng. Số dòng bị bỏ được ghi vào nhật ký. | Khoá nằm trong `cau_hinh.yaml` nên đổi được mà không sửa mã. Hai dòng cùng khoá thiếu chưa chắc là cùng một món nên không được loại. Giữ dòng đầu giúp kết quả lặp lại được ở mọi lần chạy. |
-| **Sai kiểu và lỗi miền**: giá không phải số hoặc nhỏ hơn `gia_toi_thieu`; mã số không dương hoặc không nguyên; bộ đếm âm; năm ngoài `nam_hop_le` (từ 1800 đến 2026), ví dụ năm `0` hoặc `2928`; ngày không đọc được hoặc ngoài khoảng năm hợp lệ. Lần chạy hiện tại: **198.917** ô, còn 0 sau làm sạch. | Ép về số hoặc ngày; ô sai kiểu hoặc ngoài miền đưa về `NaN`, **không xoá dòng**. Riêng cặp bị đảo (`first_appeared` > `last_appeared`, `price` > `high_price`) thì **đổi chỗ** hai giá trị. | Không biết giá trị đúng của ô sai nên không sửa theo phỏng đoán; để `NaN` thì các cột còn lại của dòng vẫn dùng được. Cặp đảo gần như chắc chắn là nhập nhầm cột, đổi chỗ không làm mất thông tin. Các ngưỡng nằm trong `cau_hinh.yaml`. |
-| **Danh mục chưa chuẩn hoá**: cùng một giá trị viết khác nhau, như `dollars`/`Dollars`/`usd`, `COM`/`COMMERCIAL`, `HOTEL;`, `[DINNER]`, thừa khoảng trắng. Lần chạy hiện tại: số giá trị phân biệt ở các cột danh mục giảm từ 426.098 xuống 394.220, tức gộp **31.878** giá trị. | Cắt ký tự `[]();,` và khoảng trắng ở hai đầu; gộp các dạng khác hoa/thường về dạng phổ biến nhất; ánh xạ tiền tệ và loại địa điểm (`venue`) theo bảng trong YAML. Ký hiệu `s`, `S`, `usd` chỉ đổi thành `$` khi tiền tệ là `Dollars` hoặc chưa biết. Tên món chỉ gộp khoảng trắng và hoa/thường. | Câu hỏi lọc theo `Dollars` và so sánh giữa các `venue`, nên mỗi biến thể viết khác sẽ tách thành một nhóm riêng. `s` còn là ký hiệu của Shillings, đổi mù sang `$` sẽ lẫn tiền Shilling vào đô la. Tên món có thể chứa ngoặc (ví dụ `Coffee (hot)`) nên không cắt ngoặc. |
+| **Giá trị thiếu**: ô trống (`NaN`) và các chuỗi giữ chỗ như `""`, `N/A`, `NULL`, `None`, `Unknown`, `-` (danh sách ở `lam_sach.gia_tri_thieu_chuoi`). Lần chạy hiện tại: **5.280.690** ô thiếu trước làm sạch và 5.397.779 ô sau làm sạch (tăng vì các ô sai kiểu hoặc ngoài miền được đưa về thiếu). | Đưa mọi chuỗi giữ chỗ về `NaN` và **không điền bù**. Cột toàn giá trị thiếu được giữ nguyên, không báo lỗi. | Câu hỏi dùng **trung vị** giá; điền bù bằng trung vị hay giá trị cố định sẽ làm lệch chính đại lượng cần đo. Xoá cả dòng thiếu thì mất cả những cột khác của dòng vẫn dùng được, nên khâu phân tích tự lọc theo cột nó cần. |
+| **Bản ghi trùng**: cùng một món (`dish_id`) lặp lại trên cùng một trang (`menu_page_id`). Lần chạy hiện tại: **20.086** dòng trùng, từ 1.334.792 còn 1.314.706 dòng. | Giữ dòng đầu tiên, bỏ các dòng sau theo khoá `lam_sach.cot_khu_trung`. Dòng có khoá thiếu (ví dụ `dish_id` rỗng) **không** bị coi là trùng. Số dòng bị bỏ được ghi vào nhật ký. | Khoá nằm trong `cau_hinh.yaml` nên đổi được mà không sửa mã. Hai dòng cùng khoá thiếu chưa chắc là cùng một món nên không được loại. Giữ dòng đầu giúp kết quả lặp lại được ở mọi lần chạy. |
+| **Sai kiểu và lỗi miền**: giá không phải số hoặc nhỏ hơn `gia_toi_thieu`; mã số không dương hoặc không nguyên; bộ đếm âm; năm ngoài `nam_hop_le` (từ 1800 đến 2026), ví dụ năm `0` hoặc `2928`; ngày không đọc được hoặc ngoài khoảng năm hợp lệ. Lần chạy hiện tại: **208.620** ô, còn 0 sau làm sạch. | Ép về số hoặc ngày; ô sai kiểu hoặc ngoài miền đưa về `NaN`, **không xoá dòng**. Riêng cặp bị đảo (`first_appeared` > `last_appeared`, `price` > `high_price`) thì **đổi chỗ** hai giá trị. | Không biết giá trị đúng của ô sai nên không sửa theo phỏng đoán; để `NaN` thì các cột còn lại của dòng vẫn dùng được. Cặp đảo gần như chắc chắn là nhập nhầm cột, đổi chỗ không làm mất thông tin. Các ngưỡng nằm trong `cau_hinh.yaml`. |
+| **Danh mục chưa chuẩn hoá**: cùng một giá trị viết khác nhau, như `dollars`/`Dollars`/`usd`, `COM`/`COMMERCIAL`/`CMMERCIAL`, `HOTEL;`, `NAV; (?)`/`NAVAL`, `[DINNER]`, thừa khoảng trắng. Lần chạy hiện tại: số giá trị phân biệt ở các cột danh mục giảm từ 427.433 xuống 395.138, tức gộp **32.295** giá trị. | Cắt ký tự `[]();,` và khoảng trắng ở hai đầu; gộp các dạng khác hoa/thường về dạng phổ biến nhất; ánh xạ tiền tệ và loại địa điểm (`venue`) theo bảng trong YAML. Ký hiệu `s`, `S`, `usd` chỉ đổi thành `$` khi tiền tệ là `Dollars` hoặc chưa biết. Tên món chỉ gộp khoảng trắng và hoa/thường. | Câu hỏi lọc theo `Dollars` và so sánh giữa các `venue`, nên mỗi biến thể viết khác sẽ tách thành một nhóm riêng. `s` còn là ký hiệu của Shillings, đổi mù sang `$` sẽ lẫn tiền Shilling vào đô la. Tên món có thể chứa ngoặc (ví dụ `Coffee (hot)`) nên không cắt ngoặc. |
 | **Giá rất lớn (ngoại lai)**: một số giá cao bất thường so với phần còn lại. | Giữ nguyên, không loại và không cắt ngưỡng. | Trung vị bền với ngoại lai; đặt ngưỡng loại bỏ sẽ là một con số tự chọn, không có căn cứ trong dữ liệu. |
 | **Bảng rỗng hoặc thiếu cột bắt buộc** (so với `lam_sach.cot_bat_buoc_sau_nap`). | Dừng và báo lỗi `BangRongError` hoặc `ThieuCotError`, nêu rõ tên cột. | Làm sạch trên bảng sai lược đồ sẽ cho kết quả sai mà không ai biết; báo lỗi sớm dễ tìm nguyên nhân hơn. |
 
-Mỗi lần chạy, số lượng ô và số dòng được xử lý nằm ở hai dòng `Thong ke lam sach` và `Chi tiet truoc/sau` trong `ket_qua/nhat_ky.log`. Hàm `lam_sach` không sửa bảng đầu vào và không ghi tệp.
-
 ## Ket qua chinh
 
-*(Thành viên phụ trách khâu phân tích và trực quan hóa bổ sung các con số trả lời câu hỏi khớp với `ket_qua/tom_tat.json`).*
+Từ **1.334.792** dòng dữ liệu thô, sau khi làm sạch còn **1.314.706** dòng, trong đó có **750.691** dòng thực đơn tính bằng **USD (`Dollars`)** giai đoạn **1880–1980** hợp lệ để phân tích (chi tiết đồng bộ trong `ket_qua/tom_tat.json`):
+
+- **Biến động giá theo thập kỷ (Top 10 món phổ biến, món phổ biến nhất là `Celery` với `n = 1.908`)**:
+  - Giá trung vị tăng **7,40 lần**, từ **0,25 USD** (`1880s`) lên **1,85 USD** (`1980s` — thập kỷ có giá cao nhất).
+  - Cụ thể: ổn định ở **0,25 USD** (`1880s–1900s`), nhích lên **0,30–0,45 USD** (`1910s–1930s`), giữ **0,40 USD** (`1940s`), rồi tăng mạnh lên **0,75 → 0,95 USD** (`1950s–1960s`) và **1,50 → 1,85 USD** (`1970s–1980s`).
+- **Chênh lệch giữa các loại địa điểm (`venue`, xét trên `187.408` dòng có nhãn `venue`, các nhóm từ 30 quan sát trở lên)**:
+  - Nhóm cao nhất là **`RELIG`** (**2,50 USD**, `n = 59`), thấp nhất là **`MIL`** (**0,12 USD**, `n = 75`), chênh lệch tối đa **20,83 lần**.
+  - Ở các nhóm quy mô lớn (≥ 9 thực đơn), **`HOTEL,RESTAURANT`** (**1,10 USD**, `n = 3.602`), **`HOTEL`** (**1,05 USD**, `n = 1.959`) và **`RESTAURANT`** (**0,90 USD**, `n = 6.636`) vẫn cao gấp **3,0–6,11 lần** so với **`COMMERCIAL`** (**0,30 USD**, `n = 158.516`), **`RAILROAD`** (**0,30 USD**, `n = 6.500`) và **`STEAMSHIP`** (**0,18 USD**, `n = 634`).
 
 ## Moi truong
 
 - **Hệ điều hành đã chạy thử**: Windows 11 (64-bit).
-- **Phiên bản Python**: Python `3.13.9` (môi trường ảo tạo bằng `venv`).
-- **Thư viện và tính tái lập**: Các gói phụ thuộc khai báo trong `requirements.txt`; giá trị `du_an.seed` cố định là `20262` trong `cau_hinh.yaml`.
+- **Phiên bản Python**: Python `3.13.3` (môi trường ảo tạo bằng `venv`).
+ml`.
