@@ -56,6 +56,7 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
 5. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
    ```powershell
    pytest -q
+9cb3b19bd040c5a04cf7b7ebfbe000f341175
    ```
 
 ## Cau truc thu muc
@@ -149,4 +150,4 @@ Từ **1.334.792** dòng dữ liệu thô, sau khi làm sạch còn **1.314.706*
 
 - **Hệ điều hành đã chạy thử**: Windows 11 (64-bit).
 - **Phiên bản Python**: Python `3.13.3` (môi trường ảo tạo bằng `venv`).
-- **Thư viện và tính tái lập**: Các gói phụ thuộc khai báo trong `requirements.txt`; giá trị `du_an.seed` cố định là `20262` trong `cau_hinh.yaml`.
+ml`.
