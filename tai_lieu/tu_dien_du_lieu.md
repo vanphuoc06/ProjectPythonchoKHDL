@@ -10,7 +10,7 @@ Tài liệu mô tả ý nghĩa, kiểu, đơn vị và miền giá trị của t
 - **Khoá:** `menu_item_id` duy nhất cho mỗi dòng; `menu_page_id`, `menu_id`, `dish_id` là khoá tham chiếu tới trang, thực đơn và món. Ghép `left` giữ lại dòng có khoá không khớp (các cột của bảng bên kia để trống); số dòng không khớp ghi trong `ket_qua/nhat_ky.log`.
 - **"Miền giá trị"** là miền hợp lệ **sau làm sạch**, lấy từ mục `lam_sach` của `cau_hinh.yaml`. Ô ngoài miền được đưa về thiếu (`NaN`), không xoá dòng.
 - **"Kiểu"** là kiểu pandas sau `lam_sach`: `Int64` là số nguyên cho phép thiếu, `float64` là số thực, `datetime64` là ngày, `string` là chuỗi. Khi đọc lại `nypl_sach.csv` bằng `pd.read_csv`, cột `Int64` có ô thiếu (như `dish_id`, `page_number`, các cột năm và đếm) được đọc thành `float64`; giá trị không đổi, và trong tệp chúng vẫn ghi là số nguyên.
-- **"Thiếu (≈)"** là tỷ lệ ô thiếu sau làm sạch, làm tròn, đo trên `data/processed/nypl_sach.csv` (1.312.154 dòng). Nếu chạy trên bản dữ liệu khác, con số thật nằm trong `ket_qua/nhat_ky.log`.
+- **"Thiếu (≈)"** là tỷ lệ ô thiếu sau làm sạch, làm tròn, đo trên `data/processed/nypl_sach.csv` (1.314.706 dòng). Nếu chạy trên bản dữ liệu khác, con số thật nằm trong `ket_qua/nhat_ky.log`.
 
 ## 2. Các cột của bảng hợp nhất và bảng sạch
 

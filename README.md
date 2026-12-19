@@ -37,14 +37,19 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
    python -m pip install -r requirements.txt
    ```
 
-3. **Chạy toàn bộ pipeline (tự động tải dữ liệu thô về `data/raw/` nếu chưa có)**:
-   Dữ liệu thô không đưa lên GitHub. Khi chạy lệnh sau lần đầu (có kết nối mạng), lớp `BoTaiDuLieu` sẽ tự động tải tệp [bản xuất CSV ngày 01/08/2021 (`2021_08_01_07_01_17_data.tgz`)](https://s3.amazonaws.com/menusdata.nypl.org/gzips/2021_08_01_07_01_17_data.tgz) và giải nén 4 tệp `Menu.csv`, `MenuPage.csv`, `Dish.csv`, `MenuItem.csv` vào `data/raw/` (chỉ đọc). Các lần chạy sau đọc trực tiếp từ bộ đệm `data/raw/` không cần mạng:
+3. **Kiểm tra dữ liệu thô trong `data/raw/`**:
+   Dữ liệu thô (`Menu.csv`, `MenuPage.csv`, `Dish.csv`, `MenuItem.csv`) đã được đặt sẵn trong thư mục `data/raw/` của kho thông qua **Git LFS**. Sau khi `git clone`, nếu các tệp CSV mới chỉ là tệp con trỏ LFS, chạy `git lfs pull` để tải đủ dữ liệu về máy (hoặc tải [bản xuất CSV ngày 01/08/2021 (`2021_08_01_07_01_17_data.tgz`)](https://s3.amazonaws.com/menusdata.nypl.org/gzips/2021_08_01_07_01_17_data.tgz) giải nén vào `data/raw/`):
+   ```powershell
+   git lfs pull
+   ```
+
+4. **Chạy toàn bộ pipeline (ngoại tuyến, không sửa `data/raw/`)**:
    ```powershell
    python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
    ```
    Khi hoàn tất, chương trình lần lượt in `[xong] nap`, `[xong] lam-sach`, `[xong] phan-tich`, `[xong] bieu-do`, `[xong] tat-ca`, ghi đầy đủ bảng CSV vào `ket_qua/bang/`, 5 biểu đồ PNG (`150 dpi`) vào `ket_qua/hinh/`, tệp tổng hợp `ket_qua/tom_tat.json` và nhật ký chi tiết vào `ket_qua/nhat_ky.log`.
 
-4. **Hoặc chạy từng giai đoạn riêng lẻ**:
+5. **Hoặc chạy từng giai đoạn riêng lẻ**:
    ```powershell
    python chay.py --giai-doan nap --cau-hinh cau_hinh.yaml
    python chay.py --giai-doan lam-sach --cau-hinh cau_hinh.yaml
@@ -53,7 +58,7 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
    ```
    Để xem khảo sát chất lượng dữ liệu ban đầu sau khi ghép, cài thêm `python -m pip install ipykernel` rồi mở `notebooks/1.0-khao-sat-ban-dau.ipynb` bằng kernel `.venv` và chạy các ô theo thứ tự.
 
-5. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
+6. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
    ```powershell
    pytest -q
    ```
@@ -67,9 +72,10 @@ ProjectPythonchoKHDL/
 ├── requirements.txt                       # Danh sách thư viện phụ thuộc
 ├── cau_hinh.yaml                          # Đường dẫn tương đối, tham số, quy tắc xử lý và seed
 ├── chay.py                                # Điểm vào duy nhất của chương trình (argparse)
-├── .gitignore                             # Loại trừ data/, .venv/, __pycache__/, ket_qua/
+├── .gitignore                             # Loại trừ interim/, processed/, external/, .venv/, __pycache__/, ket_qua/
+├── .gitattributes                         # Cấu hình Git LFS theo dõi dữ liệu thô CSV trong data/raw/
 ├── data/
-│   ├── raw/                               # Bốn tệp CSV gốc NYPL (tự động tải), CHỈ ĐỌC
+│   ├── raw/                               # Bốn tệp CSV gốc NYPL (lưu qua Git LFS), CHỈ ĐỌC
 │   ├── external/                          # Bảng tra cứu ngoài (nếu có)
 │   ├── interim/                           # Bảng hợp nhất trung gian sinh ra từ khâu nạp
 │   └── processed/                         # Dữ liệu sạch dùng cho khâu phân tích
@@ -78,7 +84,6 @@ ProjectPythonchoKHDL/
 │       ├── __init__.py                    # Xuất 6 hàm giao diện công khai của gói
 │       ├── cau_hinh.py                    # Đọc và kiểm tra hợp lệ cau_hinh.yaml
 │       ├── lop_co_so.py                   # Lớp trừu tượng NguonDuLieu và cây ngoại lệ riêng
-│       ├── tai_du_lieu.py                 # BoTaiDuLieu tự động tải và giải nén dữ liệu NYPL
 │       ├── nap.py                         # Các lớp đọc CSV, BoHopNhat và hàm nap_du_lieu
 │       ├── lam_sach.py                    # Lớp BoLamSach, hàm lam_sach và thong_ke_lam_sach
 │       ├── phan_tich.py                   # Lớp BoPhanTich, hàm tong_hop và tra_loi_cau_hoi
@@ -91,7 +96,7 @@ ProjectPythonchoKHDL/
 │   ├── test_lam_sach.py                   # Kiểm thử lam_sach, thong_ke_lam_sach và bất biến
 │   ├── test_phan_tich.py                  # Kiểm thử tong_hop, tra_loi_cau_hoi và các ca biên
 │   ├── test_bieu_do.py                    # Kiểm thử ve_bieu_do và các ca biên
-│   ├── test_tai_du_lieu_va_tat_ca.py      # Kiểm thử BoTaiDuLieu và luồng --giai-doan tat-ca
+│   ├── test_tat_ca.py                     # Kiểm thử luồng --giai-doan tat-ca và tom_tat.json
 │   └── test_chay.py                       # Kiểm thử giao diện dòng lệnh chay.py
 ├── notebooks/
 │   └── 1.0-khao-sat-ban-dau.ipynb         # Khảo sát chất lượng bảng hợp nhất trước làm sạch
@@ -109,7 +114,6 @@ ProjectPythonchoKHDL/
 |---|---|---|
 | `CauHinh` | `src/nhom30_thuc_don_nypl/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ và cung cấp tập trung các đường dẫn tương đối, tham số từ `cau_hinh.yaml`. |
 | `NguonDuLieu` | `src/nhom30_thuc_don_nypl/lop_co_so.py` | Lớp trừu tượng (`ABC`) định nghĩa giao diện `doc()` và các phép kiểm tra bảng rỗng, thiếu cột, cột toàn giá trị thiếu. |
-| `BoTaiDuLieu` | `src/nhom30_thuc_don_nypl/tai_du_lieu.py` | Tự động tải và giải nén bộ dữ liệu NYPL vào `data/raw/` khi thiếu tệp, bỏ qua nếu đã có sẵn trong bộ đệm. |
 | `NguonCsvDanhMuc` | `src/nhom30_thuc_don_nypl/nap.py` | Lớp con kế thừa `NguonDuLieu` đọc các bảng danh mục (`Menu`, `MenuPage`, `Dish`), kiểm tra khóa chính duy nhất và chuẩn hóa tên cột. |
 | `NguonCsvMonTrenTrang` | `src/nhom30_thuc_don_nypl/nap.py` | Lớp con kế thừa `NguonDuLieu` đọc bảng `MenuItem`, kiểm tra khóa tham chiếu và giữ nguyên cột giá gốc cho bước làm sạch. |
 | `BoHopNhat` | `src/nhom30_thuc_don_nypl/nap.py` | Chứa 4 đối tượng `NguonDuLieu` để ghép tuần tự các bảng theo khóa và đếm số dòng không khớp ở từng bước. |
