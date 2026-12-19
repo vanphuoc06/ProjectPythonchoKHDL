@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 
 from .cau_hinh import CauHinh
-from .nap import _tai_cau_hinh_mac_dinh
 from .phan_tich import BoPhanTich, _duong_dan_hien_thi
 
 logger = logging.getLogger(__name__)
@@ -24,13 +23,14 @@ class BoVeBieuDo:
 
     Tham so:
         phan_tich: doi tuong BoPhanTich cung cap cac bang so lieu da tong hop.
-        cau_hinh: doi tuong CauHinh cung cap dpi, kich thuoc va dinh dang; None thi doc mac dinh.
+        cau_hinh: doi tuong CauHinh cung cap dpi, kich thuoc va dinh dang; None thi dung
+            `phan_tich.cau_hinh`.
 
     Tra ve:
         Doi tuong BoVeBieuDo san sang goi `ve_tat_ca(thu_muc_ra)`.
 
     Ngoai le:
-        LoiCauHinhError: khi thieu khoa trong muc `bieu_do` cua YAML.
+        LoiCauHinhError: khi thieu khoa trong muc `bieu_do` hoac `phan_tich` cua YAML.
     """
 
     def __init__(self, phan_tich: BoPhanTich, cau_hinh: CauHinh | None = None) -> None:
@@ -38,15 +38,15 @@ class BoVeBieuDo:
 
         Tham so:
             phan_tich: doi tuong BoPhanTich da khoi tao voi bang du lieu sach.
-            cau_hinh: doi tuong CauHinh; None thi doc cau_hinh.yaml mac dinh.
+            cau_hinh: doi tuong CauHinh; None thi tai su dung `phan_tich.cau_hinh`.
 
         Tra ve:
             Khong tra ve gia tri (None).
 
         Ngoai le:
-            LoiCauHinhError: khi thieu khoa trong muc `bieu_do`.
+            LoiCauHinhError: khi thieu khoa trong muc `bieu_do` hoac `phan_tich`.
         """
-        ch = cau_hinh if cau_hinh is not None else _tai_cau_hinh_mac_dinh()
+        ch = cau_hinh if cau_hinh is not None else phan_tich.cau_hinh
         if matplotlib.get_backend().lower() != "agg":
             plt.switch_backend("Agg")
         self._phan_tich: BoPhanTich = phan_tich
@@ -54,6 +54,13 @@ class BoVeBieuDo:
         kich_thuoc = ch.lay("bieu_do", "kich_thuoc_mac_dinh")
         self._kich_thuoc: tuple[float, float] = (float(kich_thuoc[0]), float(kich_thuoc[1]))
         self._dinh_dang: str = str(ch.lay("bieu_do", "dinh_dang")).lstrip(".")
+
+        pt = ch.lay("phan_tich")
+        self._tien_te: str = str(pt.get("tien_te_muc_tieu", "Dollars")).strip()
+        self._nam_bat_dau: int = int(ch.lay("phan_tich", "nam_bat_dau"))
+        self._nam_ket_thuc: int = int(ch.lay("phan_tich", "nam_ket_thuc"))
+        self._giai_doan: str = f"{self._nam_bat_dau}\u2013{self._nam_ket_thuc}"
+        self._top_n: int = int(pt.get("top_n_mon_pho_bien", 10))
 
     @property
     def dpi(self) -> int:
@@ -98,11 +105,18 @@ class BoVeBieuDo:
         ax.fill_between(
             x, q25, q75, alpha=0.2, color="#2b6cb0", label="Khoảng tứ phân vị (Q25–Q75)"
         )
-        ax.plot(x, y, marker="o", linewidth=2.2, color="#1a365d", label="Giá trung vị (USD)")
+        ax.plot(
+            x,
+            y,
+            marker="o",
+            linewidth=2.2,
+            color="#1a365d",
+            label=f"Giá trung vị ({self._tien_te})",
+        )
 
         vi_tri_max = int(np.argmax(y))
         ax.annotate(
-            f"Đỉnh: {y[vi_tri_max]:.2f} USD ({x[vi_tri_max]}s)",
+            f"Đỉnh: {y[vi_tri_max]:.2f} {self._tien_te} ({x[vi_tri_max]}s)",
             xy=(x[vi_tri_max], y[vi_tri_max]),
             xytext=(0, 14),
             textcoords="offset points",
@@ -115,8 +129,10 @@ class BoVeBieuDo:
         ax.set_xticklabels([f"{nam}s" for nam in x])
         ax.set_ylim(bottom=0)
         ax.set_xlabel("Thập kỷ")
-        ax.set_ylabel("Giá món ăn (USD)")
-        ax.set_title("Biến động giá trung vị các món ăn phổ biến theo thập kỷ (USD)")
+        ax.set_ylabel(f"Giá món ăn ({self._tien_te})")
+        ax.set_title(
+            f"Biến động giá trung vị các món ăn phổ biến theo thập kỷ ({self._tien_te})"
+        )
         ax.grid(True, linestyle="--", alpha=0.4)
         ax.legend(loc="upper left")
         self._trang_tri_truc(ax)
@@ -171,7 +187,7 @@ class BoVeBieuDo:
             ax.text(
                 gt + max_gia * 0.015,
                 cot.get_y() + cot.get_height() / 2,
-                f"{gt:.2f} USD",
+                f"{gt:.2f} {self._tien_te}",
                 va="center",
                 fontsize=9,
             )
@@ -189,9 +205,12 @@ class BoVeBieuDo:
             ax.legend(handles=chu_giai, loc="lower right", frameon=True)
 
         ax.set_xlim(left=0, right=max_gia * 1.18)
-        ax.set_xlabel("Giá trung vị (USD)")
+        ax.set_xlabel(f"Giá trung vị ({self._tien_te})")
         ax.set_ylabel("Loại địa điểm (số lượng quan sát)")
-        ax.set_title("Giá trung vị tại các loại địa điểm tiêu biểu và hai cực (USD, 1880–1980)")
+        ax.set_title(
+            "Giá trung vị tại các loại địa điểm tiêu biểu và hai cực "
+            f"({self._tien_te}, {self._giai_doan})"
+        )
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
         self._trang_tri_truc(ax)
 
@@ -220,7 +239,7 @@ class BoVeBieuDo:
             ax.text(
                 gt + max_gia * 0.015,
                 cot.get_y() + cot.get_height() / 2,
-                f"{gt:.2f} USD",
+                f"{gt:.2f} {self._tien_te}",
                 va="center",
                 fontsize=9,
                 color="#1a202c",
@@ -234,9 +253,12 @@ class BoVeBieuDo:
         ax.legend(handles=chu_giai, loc="lower right", frameon=True)
 
         ax.set_xlim(left=0, right=max_gia * 1.18)
-        ax.set_xlabel("Giá trung vị (USD)")
+        ax.set_xlabel(f"Giá trung vị ({self._tien_te})")
         ax.set_ylabel("Món ăn (số lượng quan sát)")
-        ax.set_title("Giá trung vị của 10 món ăn phổ biến nhất (USD, 1880–1980)")
+        ax.set_title(
+            f"Giá trung vị của {len(bang)} món ăn phổ biến nhất "
+            f"({self._tien_te}, {self._giai_doan})"
+        )
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
         self._trang_tri_truc(ax)
 
@@ -277,8 +299,11 @@ class BoVeBieuDo:
         ax.set_xticklabels([f"{nam}s" for nam in thap_ky])
         ax.set_ylim(bottom=0)
         ax.set_xlabel("Thập kỷ")
-        ax.set_ylabel("Giá trung vị (USD)")
-        ax.set_title("Biến động giá trung vị theo thập kỷ tại từng loại địa điểm chính (USD)")
+        ax.set_ylabel(f"Giá trung vị ({self._tien_te})")
+        ax.set_title(
+            "Biến động giá trung vị theo thập kỷ tại từng loại địa điểm chính "
+            f"({self._tien_te})"
+        )
         ax.grid(True, linestyle="--", alpha=0.4)
         ax.legend(title="Loại địa điểm (venue)", loc="upper left")
         self._trang_tri_truc(ax)
@@ -288,7 +313,7 @@ class BoVeBieuDo:
     def _ve_phan_bo_gia_theo_venue(
         self, du_lieu: pd.DataFrame, bang_venue: pd.DataFrame, thu_muc: Path
     ) -> Path:
-        """Ve bieu do hop nam ngang so sanh phan bo gia (USD) giua cac venue chinh."""
+        """Ve bieu do hop nam ngang so sanh phan bo gia giua cac venue chinh."""
         top_venues = (
             bang_venue.sort_values("so_luong", ascending=False)
             .head(8)["venue"]
@@ -319,9 +344,9 @@ class BoVeBieuDo:
         ]
         ax.legend(handles=chu_giai, loc="lower right", frameon=True)
         ax.set_xlim(left=0)
-        ax.set_xlabel("Giá món ăn (USD, ẩn ngoại lai cực đoan khi hiển thị)")
+        ax.set_xlabel(f"Giá món ăn ({self._tien_te}, ẩn ngoại lai cực đoan khi hiển thị)")
         ax.set_ylabel("Loại địa điểm (venue)")
-        ax.set_title("Phân bố giá món ăn theo các loại địa điểm chính (USD)")
+        ax.set_title(f"Phân bố giá món ăn theo các loại địa điểm chính ({self._tien_te})")
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
         self._trang_tri_truc(ax)
 

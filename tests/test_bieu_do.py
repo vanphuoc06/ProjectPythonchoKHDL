@@ -4,15 +4,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from matplotlib.figure import Figure
 import pandas as pd
 import pytest
+import yaml
 
 from nhom30_thuc_don_nypl import ve_bieu_do
+from nhom30_thuc_don_nypl.bieu_do import BoVeBieuDo
+from nhom30_thuc_don_nypl.cau_hinh import CauHinh
 from nhom30_thuc_don_nypl.lop_co_so import (
     BangRongError,
     CotToanThieuError,
     ThieuCotError,
 )
+from nhom30_thuc_don_nypl.phan_tich import BoPhanTich
+import nhom30_thuc_don_nypl.phan_tich as phan_tich_mod
 
 
 def _tao_bang_ve_mau() -> pd.DataFrame:
@@ -70,4 +76,89 @@ def test_ve_bieu_do_cot_toan_gia_tri_thieu(tmp_path: Path) -> None:
     df["price"] = float("nan")
     with pytest.raises(CotToanThieuError):
         ve_bieu_do(df, tmp_path / "hinh")
+
+
+def test_bo_ve_bieu_do_dung_cau_hinh_tuy_chinh_khong_hardcode_usd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BoVeBieuDo uu tien phan_tich.cau_hinh va cap nhat nhan/tieu de theo YAML tuy chinh."""
+    goc_yaml = Path(__file__).resolve().parents[1] / "cau_hinh.yaml"
+    du_lieu = yaml.safe_load(goc_yaml.read_text(encoding="utf-8"))
+    du_lieu["phan_tich"]["tien_te_muc_tieu"] = "Francs"
+    du_lieu["phan_tich"]["nam_bat_dau"] = 1950
+    du_lieu["phan_tich"]["nam_ket_thuc"] = 1970
+    du_lieu["phan_tich"]["top_n_mon_pho_bien"] = 2
+    du_lieu["phan_tich"]["so_luong_toi_thieu_moi_nhom"] = 1
+    ch = CauHinh(du_lieu)
+
+    def _cam_doc_mac_dinh() -> CauHinh:
+        raise AssertionError("Khong duoc doc cau_hinh.yaml mac dinh khi da co CauHinh.")
+
+    monkeypatch.setattr(phan_tich_mod, "_tai_cau_hinh_mac_dinh", _cam_doc_mac_dinh)
+
+    df = pd.DataFrame(
+        {
+            "menu_item_id": [1, 2, 3, 4, 5, 6],
+            "menu_page_id": [11, 12, 13, 14, 15, 16],
+            "menu_id": [1, 1, 2, 2, 3, 3],
+            "dish_id": [101, 102, 103, 101, 102, 101],
+            "dish_name": ["Coffee", "Soup", "Cake", "Coffee", "Soup", "Coffee"],
+            "price": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "high_price": [1.5, 2.5, 3.5, 4.5, 5.5, 6.5],
+            "menu_date": [
+                "1952-01-01", "1955-05-01", "1961-06-01",
+                "1963-07-01", "1968-08-01", "1970-09-01",
+            ],
+            "currency": ["Francs"] * 6,
+            "currency_symbol": ["FF"] * 6,
+            "venue": ["HOTEL", "HOTEL", "CLUB", "CLUB", "HOTEL", "CLUB"],
+        }
+    )
+
+    hinh_ghi: list[dict[str, object]] = []
+    savefig_goc = Figure.savefig
+
+    def _ghi_kem_thu_thap(self: Figure, fname, *args, **kwargs):
+        ax = self.axes[0]
+        chu_giai = ax.get_legend()
+        nhan_leg = [t.get_text() for t in chu_giai.get_texts()] if chu_giai else []
+        hinh_ghi.append(
+            {
+                "ten": Path(fname).name,
+                "tieu_de": ax.get_title(),
+                "nhan_x": ax.get_xlabel(),
+                "nhan_y": ax.get_ylabel(),
+                "van_ban": [t.get_text() for t in ax.texts] + nhan_leg,
+            }
+        )
+        return savefig_goc(self, fname, *args, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", _ghi_kem_thu_thap)
+
+    pt = BoPhanTich(df, cau_hinh=ch)
+    bo_ve = BoVeBieuDo(pt)
+    cac_tep = bo_ve.ve_tat_ca(tmp_path / "hinh")
+
+    assert len(cac_tep) == 5
+    assert all(t.is_file() and t.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" for t in cac_tep)
+    assert len(hinh_ghi) == 5
+    for thong_tin in hinh_ghi:
+        tat_ca_chu = " ".join(
+            [
+                str(thong_tin["tieu_de"]),
+                str(thong_tin["nhan_x"]),
+                str(thong_tin["nhan_y"]),
+                *thong_tin["van_ban"],
+            ]
+        )
+        assert "Francs" in tat_ca_chu
+        assert "USD" not in tat_ca_chu
+        assert "1880\u20131980" not in tat_ca_chu
+        assert "10 m\u00f3n" not in tat_ca_chu
+
+    theo_ten = {m["ten"]: m for m in hinh_ghi}
+    assert "Francs, 1950\u20131970" in str(theo_ten["h2_gia_theo_venue.png"]["tieu_de"])
+    assert "2 m\u00f3n \u0103n ph\u1ed5 bi\u1ebfn nh\u1ea5t (Francs, 1950\u20131970)" in str(
+        theo_ten["h3_top_mon_pho_bien.png"]["tieu_de"]
+    )
 
