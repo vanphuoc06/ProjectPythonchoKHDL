@@ -6,7 +6,7 @@ Hai ham cong khai (vo mong, moi logic nam trong lop BoLamSach):
         "gia_tri_thieu"      so o thieu (NaN hoac chuoi giu cho) trong `truoc`, da chuan ve NaN
         "ban_ghi_trung"      so dong bi bo (trung theo `lam_sach.cot_khu_trung`)
         "kieu_sai"           so o sai kieu / ngoai mien / thuoc cap bi dao trong `truoc`
-        "danh_muc_chuan_hoa" so gia tri phan biet o cot danh muc da duoc gop lai
+        "danh_muc_chuan_hoa" so o o cot danh muc da duoc chuan hoa
 
 Bon nhom khuyet tat:
     1. Gia tri thieu     : chuoi giu cho -> NaN; khong dien bu (gia, nam thieu la thieu that).
@@ -63,7 +63,7 @@ class BoLamSach:
         )
         nam_min, nam_max = ch.nam_hop_le
         self._nam_min, self._nam_max = int(nam_min), int(nam_max)
-        gia_toi_thieu = float(ch.lay("lam_sach", "gia_toi_thieu"))
+        self._gia_toi_thieu: float = float(ch.lay("lam_sach", "gia_toi_thieu"))
         self._cot_khu_trung: tuple[str, ...] = tuple(ch.lay("lam_sach", "cot_khu_trung"))
         self._ky_tu_cat: str = str(ch.lay("lam_sach", "ky_tu_cat_danh_muc"))
         self._anh_xa_tien_te: dict[str, str] = {
@@ -101,7 +101,7 @@ class BoLamSach:
         for cot in self._cot_nam:
             self._quy_tac_so[cot] = (self._nam_min, self._nam_max, True)
         for cot in self._cot_gia:
-            self._quy_tac_so[cot] = (gia_toi_thieu, None, False)
+            self._quy_tac_so[cot] = (self._gia_toi_thieu, None, False)
 
         self._df: pd.DataFrame | None = None if df is None else df.copy(deep=True)
 
@@ -113,9 +113,17 @@ class BoLamSach:
 
     def _chuan_chuoi(self, s: pd.Series) -> pd.Series:
         """Cat khoang trang, gop khoang trang lien tiep, chuoi giu cho -> NaN."""
-        t = s.astype("string").str.strip().str.replace(r"\s+", " ", regex=True)
-        t = t.mask(t.str.casefold().isin(self._gia_thieu))
-        return t.astype(object).where(t.notna(), np.nan)
+        codes, uniques = pd.factorize(s, use_na_sentinel=True)
+        gt = self._gia_thieu
+        da_chuan = [
+            np.nan if (c := " ".join(str(u).split())).casefold() in gt else c
+            for u in uniques
+        ]
+        arr = np.empty(len(da_chuan) + 1, dtype=object)
+        if da_chuan:
+            arr[:-1] = da_chuan
+        arr[-1] = np.nan
+        return pd.Series(arr[codes], index=s.index, name=s.name, dtype=object)
 
     def _la_thieu(self, s: pd.Series) -> pd.Series:
         """Mat na o thieu: NaN hoac chuoi giu cho."""
@@ -143,7 +151,11 @@ class BoLamSach:
         return so, loi_kieu, loi_mien.fillna(False)
 
     def _ngay_hoa(self, s: pd.Series):
-        """Ep cot ngay ve datetime; tra ve (dt, loi_kieu, loi_mien) theo khoang nam hop le."""
+        """Ep cot ngay ve datetime; tra ve (dt, loi_kieu, loi_mien) theo khoang nam hop le.
+
+        Khi nguon chi ghi nam (dang int, float nhu `1900.0` hoac chuoi `1900`), quy uoc
+        chuyen thanh ngay `YYYY-01-01` de phuc vu loc va thong ke theo nam/thap ky.
+        """
         thieu = self._la_thieu(s)
         if pd.api.types.is_datetime64_any_dtype(s):
             dt = pd.to_datetime(s)
@@ -151,6 +163,8 @@ class BoLamSach:
                 dt = dt.dt.tz_convert("UTC").dt.tz_localize(None)
         else:
             txt = self._chuan_chuoi(s).astype("string")
+            txt = txt.str.replace(r"^(\d{4})\.0+$", r"\1", regex=True)
+            txt = txt.mask(txt.str.match(r"^\d+(\.\d+)+$", na=False))
             dt = pd.to_datetime(txt, errors="coerce", format="ISO8601")
         loi_kieu = dt.isna() & ~thieu
         moc_lo = pd.Timestamp(year=self._nam_min, month=1, day=1)
@@ -221,7 +235,7 @@ class BoLamSach:
         t = pd.DataFrame({"k": khoa, "v": gia_tri})
         t = t[t["k"].notna() & t["v"].notna()]
         if t.empty:
-            return pd.Series(np.nan, index=khoa.index, dtype=object)
+            return pd.Series(np.nan, index=khoa.index, name=khoa.name, dtype=object)
         dem = t.groupby(["k", "v"], sort=False).size().rename("n").reset_index()
         dem["thu_tu"] = np.arange(len(dem))
         tot = (
@@ -229,19 +243,71 @@ class BoLamSach:
             .drop_duplicates("k")
             .set_index("k")["v"]
         )
-        return khoa.map(tot).astype(object)
+        codes, uniques = pd.factorize(khoa, use_na_sentinel=True)
+        arr = np.empty(len(uniques) + 1, dtype=object)
+        if len(uniques) > 0:
+            arr[:-1] = tot.reindex(uniques).to_numpy(dtype=object)
+        arr[-1] = np.nan
+        return pd.Series(arr[codes], index=khoa.index, name=khoa.name, dtype=object)
 
-    def _b4_chuan_hoa_danh_muc(self) -> None:
-        """Buoc 4: cat ky tu thua, anh xa theo YAML, gop cac dang viet khac nhau cua mot gia tri."""
-        df = self._df
+    def _cat_ky_tu_thua(self, s: pd.Series) -> pd.Series:
+        """Cat ky tu thua o hai dau nhung giu cap ngoac co nghia (vd `OTHER (PRIVATE CLUB)`)."""
+        if not self._ky_tu_cat:
+            return s.astype("string").str.strip()
+        ky_tu_tat_ca = set(self._ky_tu_cat) | {" "}
+        ngoai = "".join(ch for ch in self._ky_tu_cat if ch not in "[]()") + " "
+        cap_ngoac = tuple(
+            (mo, dong)
+            for mo, dong in (("(", ")"), ("[", "]"))
+            if mo in self._ky_tu_cat and dong in self._ky_tu_cat
+        )
+
+        def _cat_mot(chuoi: str) -> str:
+            if all(ch in ky_tu_tat_ca for ch in chuoi):
+                return ""
+            while True:
+                moi = chuoi.strip(ngoai)
+                for mo, dong in cap_ngoac:
+                    if moi.startswith(mo) and moi.endswith(dong) and len(moi) >= 2:
+                        sau = 0
+                        la_bao_ngoai = True
+                        for idx, ch in enumerate(moi):
+                            if ch == mo:
+                                sau += 1
+                            elif ch == dong:
+                                sau -= 1
+                            if sau < 0 or (sau == 0 and idx < len(moi) - 1):
+                                la_bao_ngoai = False
+                                break
+                        if la_bao_ngoai and sau == 0:
+                            moi = moi[1:-1]
+                            break
+                if moi == chuoi:
+                    break
+                chuoi = moi
+            return chuoi.strip(ngoai)
+
+        codes, duy_nhat = pd.factorize(s, use_na_sentinel=True)
+        arr = np.empty(len(duy_nhat) + 1, dtype=object)
+        if len(duy_nhat) > 0:
+            arr[:-1] = [_cat_mot(str(u)) for u in duy_nhat]
+        arr[-1] = pd.NA
+        return pd.Series(arr[codes], index=s.index, name=s.name, dtype="string")
+
+    def _lam_sach_cot_danh_muc(self, s: pd.Series, cot: str) -> pd.Series:
+        """Chuan chuoi, cat ky tu thua (neu khong phai cot ten) va loc lai gia tri thieu."""
+        v = self._chuan_chuoi(s).astype("string")
+        if cot not in self._cot_ten:
+            v = self._cat_ky_tu_thua(v)
+        return v.mask((v == "") | v.str.casefold().isin(self._gia_thieu))
+
+    def _chuan_hoa_cac_cot_danh_muc(self, nguon: pd.DataFrame) -> pd.DataFrame:
+        """Tra ve ban sao cac cot danh muc cua `nguon` da chuan chuoi va chuan hoa danh muc."""
+        cac_cot = [c for c in self._cot_danh_muc if c in nguon]
+        ket_qua = pd.DataFrame(index=nguon.index)
         anh_xa = {self._cot_tien_te: self._anh_xa_tien_te, self._cot_venue: self._anh_xa_venue}
-        for c in self._cot_danh_muc:
-            if c not in df:
-                continue
-            v = df[c].astype("string")
-            if c not in self._cot_ten:
-                v = v.str.strip(self._ky_tu_cat + " ")
-            v = v.mask(v == "")
+        for c in cac_cot:
+            v = self._lam_sach_cot_danh_muc(nguon[c], c)
 
             if c == self._cot_ky_hieu:
                 khoa = v
@@ -253,22 +319,83 @@ class BoLamSach:
                 da_anh_xa = khoa.map(tra_cuu).astype(object)
             else:
                 da_anh_xa = pd.Series(np.nan, index=v.index, dtype=object)
-            if c == self._cot_ky_hieu and self._cot_tien_te in df:
+            if c == self._cot_ky_hieu and self._cot_tien_te in nguon:
                 # chi doi ky hieu (vd 's' -> '$') o dong tien te la Dollars hoac chua biet;
                 # tranh bien Shillings/Schillings thanh Dollars
-                tien_te = df[self._cot_tien_te]
+                tien_te = (
+                    ket_qua[self._cot_tien_te]
+                    if self._cot_tien_te in ket_qua
+                    else self._chuan_chuoi(nguon[self._cot_tien_te])
+                )
                 cho_phep = tien_te.isna() | (tien_te == self._tien_te_doi_ky_hieu)
                 da_anh_xa = da_anh_xa.where(cho_phep)
 
+            if da_anh_xa.notna().any():
+                v = self._lam_sach_cot_danh_muc(da_anh_xa.where(da_anh_xa.notna(), v), c)
             khoa_gop = v if c == self._cot_ky_hieu else v.str.casefold()   # ky hieu: 's' khac 'S'
-            pho_bien = self._dang_pho_bien(khoa_gop, v)
-            moi = da_anh_xa.where(da_anh_xa.notna(), pho_bien)
-            df[c] = moi.where(moi.notna(), np.nan)
+            moi = self._dang_pho_bien(khoa_gop, v)
+            ket_qua[c] = moi.where(moi.notna(), np.nan)
+        return ket_qua
+
+    def _b4_chuan_hoa_danh_muc(self) -> None:
+        """Buoc 4: cat ky tu thua, anh xa theo YAML, gop cac dang viet khac nhau cua mot gia tri."""
+        da_chuan = self._chuan_hoa_cac_cot_danh_muc(self._df)
+        for c in da_chuan.columns:
+            self._df[c] = da_chuan[c]
 
     def _b5_bo_trung(self) -> None:
-        """Buoc 5: bo ban ghi trung theo `cot_khu_trung`, giu dong dau tien."""
-        trung = self._mat_na_trung(self._df)
-        self._df = self._df.loc[~trung].reset_index(drop=True)
+        """Buoc 5: bo ban ghi trung theo `cot_khu_trung`, uu tien giu dong co gia hop le."""
+        df = self._df
+        khoa = self._khoa_khu_trung(df)
+        if khoa.shape[1] == 0:
+            self._df = df.reset_index(drop=True)
+            return
+
+        du_khoa = khoa.notna().all(axis=1).to_numpy()
+        cot_gia = (
+            "price"
+            if "price" in df
+            else (self._cot_gia[0] if self._cot_gia and self._cot_gia[0] in df else None)
+        )
+        cot_gia_cao = (
+            "high_price"
+            if "high_price" in df
+            else (
+                self._cot_gia[1]
+                if len(self._cot_gia) > 1 and self._cot_gia[1] in df
+                else None
+            )
+        )
+        gia = (
+            pd.to_numeric(df[cot_gia], errors="coerce")
+            if cot_gia is not None
+            else pd.Series(np.nan, index=df.index)
+        )
+        gia_cao = (
+            pd.to_numeric(df[cot_gia_cao], errors="coerce").notna().to_numpy()
+            if cot_gia_cao is not None
+            else np.zeros(len(df), dtype=bool)
+        )
+        thu_tu = (
+            pd.DataFrame(
+                {
+                    "gia_duong": (gia.notna() & (gia > self._gia_toi_thieu)).to_numpy(),
+                    "co_gia": gia.notna().to_numpy(),
+                    "co_gia_cao": gia_cao,
+                    "vi_tri": np.arange(len(df)),
+                }
+            )
+            .sort_values(
+                by=["gia_duong", "co_gia", "co_gia_cao", "vi_tri"],
+                ascending=[False, False, False, True],
+                kind="mergesort",
+            )["vi_tri"]
+            .to_numpy()
+        )
+        trung_uu_tien = khoa.iloc[thu_tu].duplicated().to_numpy() & du_khoa[thu_tu]
+        giu = np.ones(len(df), dtype=bool)
+        giu[thu_tu] = ~trung_uu_tien
+        self._df = df.iloc[giu].reset_index(drop=True)
 
     def chay(self) -> pd.DataFrame:
         """Chay tuan tu 5 buoc lam sach va tra ve bang moi.
@@ -326,12 +453,15 @@ class BoLamSach:
         return n
 
     def _dem_danh_muc(self, df: pd.DataFrame) -> int:
-        """Tong so gia tri phan biet (tho, bo o thieu) o cac cot danh muc."""
+        """So o khong thieu o cac cot danh muc bi thay doi khi chuan hoa."""
+        da_chuan = self._chuan_hoa_cac_cot_danh_muc(df)
         n = 0
-        for c in self._cot_danh_muc:
-            if c in df:
-                s = df[c]
-                n += int(s[~self._la_thieu(s)].nunique())
+        for c in da_chuan.columns:
+            s = df[c]
+            thieu = self._la_thieu(s)
+            goc = s.astype("string")
+            moi = da_chuan[c].astype("string")
+            n += int((~thieu & (goc != moi).fillna(True)).sum())
         return n
 
     def chi_tiet_truoc_sau(
@@ -372,7 +502,7 @@ class BoLamSach:
             "gia_tri_thieu" = o thieu o `truoc` (da chuan ve NaN, khong dien bu);
             "ban_ghi_trung" = so dong bi bo (len(truoc) - len(sau));
             "kieu_sai" = o sai kieu, ngoai mien hoac thuoc cap bi dao o `truoc`;
-            "danh_muc_chuan_hoa" = so gia tri phan biet o cot danh muc da duoc gop lai.
+            "danh_muc_chuan_hoa" = so o o cot danh muc da duoc chuan hoa.
 
         Ngoai le:
             Khong phat sinh ngoai le.
