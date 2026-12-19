@@ -253,3 +253,44 @@ def test_chay_khong_lo_traceback_khi_loi_bat_ngo(tmp_path, monkeypatch, capsys):
     assert "[xong]" not in ket_qua_in.out
     assert "Traceback" not in ket_qua_in.err
     assert "tep=" in ket_qua_in.err
+
+
+def test_chay_bao_dung_tep_dau_vao_khi_thieu_cot(tmp_path, capsys):
+    """Kiem tra lam-sach, phan-tich, bieu-do thieu cot bao dung tep CSV dau vao."""
+    goc, tep_yaml = _tao_kho_tam(tmp_path, {"phan_tich": {"so_luong_toi_thieu_moi_nhom": 1}})
+    tep_trung_gian = goc / "data" / "interim" / "nypl_hop_nhat.csv"
+    tep_trung_gian.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"menu_item_id": [1]}).to_csv(tep_trung_gian, index=False)
+
+    assert chay.main(["--giai-doan", "lam-sach", "--cau-hinh", tep_yaml.name], thu_muc_goc=goc) == 1
+    err_ls = capsys.readouterr().err
+    assert "nypl_hop_nhat.csv" in err_ls
+    assert "nypl_sach.csv" not in err_ls
+
+    tep_sach = goc / "data" / "processed" / "nypl_sach.csv"
+    tep_sach.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"menu_item_id": [1]}).to_csv(tep_sach, index=False)
+
+    for gd, thu_muc_sai in (("phan-tich", "ket_qua/bang"), ("bieu-do", "ket_qua/hinh")):
+        assert chay.main(["--giai-doan", gd, "--cau-hinh", tep_yaml.name], thu_muc_goc=goc) == 1
+        err = capsys.readouterr().err
+        assert "nypl_sach.csv" in err
+        assert thu_muc_sai not in err
+
+
+def test_chay_nhat_ky_ghi_moi_va_dung_duong_dan_tuong_doi(tmp_path, capsys):
+    """Kiem tra nhat_ky.log ghi moi (khong don log cu) va khong chua duong dan tuyet doi."""
+    goc, tep_yaml = _tao_kho_tam(tmp_path)
+    tep_log = goc / "ket_qua" / "nhat_ky.log"
+    tep_log.parent.mkdir(parents=True, exist_ok=True)
+    tep_log.write_text("LOG_CU_CAN_BI_GHI_DE\n", encoding="utf-8")
+
+    ma = chay.main(["--giai-doan", "nap", "--cau-hinh", tep_yaml.name], thu_muc_goc=goc)
+    _ = capsys.readouterr()
+    assert ma == 0
+
+    noi_dung = tep_log.read_text(encoding="utf-8")
+    assert "LOG_CU_CAN_BI_GHI_DE" not in noi_dung
+    assert "thu_muc_raw=data/raw" in noi_dung
+    assert "tep_ra=data/interim/nypl_hop_nhat.csv" in noi_dung
+    assert str(goc) not in noi_dung
