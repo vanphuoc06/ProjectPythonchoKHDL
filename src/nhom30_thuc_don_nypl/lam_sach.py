@@ -508,9 +508,25 @@ class BoLamSach:
             Khong phat sinh ngoai le.
         """
         ct = self.chi_tiet_truoc_sau(truoc, sau)
+        return self.tom_tat_tu_chi_tiet(ct, len(truoc) - len(sau))
+
+    @staticmethod
+    def tom_tat_tu_chi_tiet(ct: dict[str, dict[str, int]], so_dong_loai: int) -> dict[str, int]:
+        """Tao thong ke tu so lieu da tinh cho nhat ky.
+
+        Tham so:
+            ct: ket qua cua chi_tiet_truoc_sau.
+            so_dong_loai: so dong thuc te bi loai, co the khac so dong trung phat hien.
+
+        Tra ve:
+            Dict 4 khoa theo quy uoc cua thong_ke.
+
+        Ngoai le:
+            KeyError: neu ct thieu khoa bat buoc.
+        """
         return {
             "gia_tri_thieu": ct["gia_tri_thieu"]["truoc"],
-            "ban_ghi_trung": int(len(truoc) - len(sau)),
+            "ban_ghi_trung": int(so_dong_loai),
             "kieu_sai": ct["kieu_sai"]["truoc"],
             "danh_muc_chuan_hoa": max(
                 0, ct["danh_muc_chuan_hoa"]["truoc"] - ct["danh_muc_chuan_hoa"]["sau"]

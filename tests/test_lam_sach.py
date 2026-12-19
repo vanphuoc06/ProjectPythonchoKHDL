@@ -133,6 +133,18 @@ def test_thong_ke_lam_sach_bat_bien_so_lieu_tinh_tay() -> None:
     assert (len(df), len(sach)) == (8, 7)
 
 
+def test_thong_ke_lam_sach_tai_su_dung_chi_tiet() -> None:
+    """Thong ke dung so dong thuc te bi loai ke ca khi con dong trung."""
+    truoc = _doc_mau()
+    bo = BoLamSach()
+    for sau in (lam_sach(truoc), truoc.copy()):
+        ct = bo.chi_tiet_truoc_sau(truoc, sau)
+        so_dong_loai = len(truoc) - len(sau)
+        tom_tat = bo.tom_tat_tu_chi_tiet(ct, so_dong_loai)
+        assert tom_tat == thong_ke_lam_sach(truoc, sau)
+        assert tom_tat["ban_ghi_trung"] == so_dong_loai
+
+
 def test_thong_ke_lam_sach_bang_da_sach_khong_co_gi_de_xu_ly() -> None:
     """Ca bien: truoc va sau cung la bang da sach thi sai kieu, trung, danh muc deu bang 0."""
     sach = lam_sach(_doc_mau())

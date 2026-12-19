@@ -245,8 +245,8 @@ def _chay_lam_sach(
     truoc = _doc_csv_co_ngay(cau_hinh, tep_vao)
     bo = BoLamSach(truoc, cau_hinh)
     sau = bo.chay()
-    thong_ke = bo.thong_ke(truoc, sau)
     chi_tiet = bo.chi_tiet_truoc_sau(truoc, sau)
+    thong_ke = bo.tom_tat_tu_chi_tiet(chi_tiet, len(truoc) - len(sau))
 
     ngu_canh["tep"] = tep_ra
     tep_ra.parent.mkdir(parents=True, exist_ok=True)
