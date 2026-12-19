@@ -26,8 +26,8 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
 
 1. **Tải kho mã nguồn**:
    ```powershell
-   git clone https://github.com/vanphuoc06/Menu---Python-cho-KHDL.git
-   Set-Location .\Menu---Python-cho-KHDL
+   git clone https://github.com/vanphuoc06/ProjectPythonchoKHDL.git
+   Set-Location .\ProjectPythonchoKHDL
    ```
 
 2. **Tạo môi trường ảo và cài đặt thư viện**:
@@ -51,18 +51,17 @@ Tất cả lệnh dưới đây chạy bằng Windows PowerShell từ thư mục
    python chay.py --giai-doan phan-tich --cau-hinh cau_hinh.yaml
    python chay.py --giai-doan bieu-do --cau-hinh cau_hinh.yaml
    ```
-   Để xem khảo sát chất lượng dữ liệu ban đầu sau khi ghép, mở `notebooks/1.0-khao-sat-ban-dau.ipynb` bằng kernel `.venv` và chạy các ô theo thứ tự.
+   Để xem khảo sát chất lượng dữ liệu ban đầu sau khi ghép, cài thêm `python -m pip install ipykernel` rồi mở `notebooks/1.0-khao-sat-ban-dau.ipynb` bằng kernel `.venv` và chạy các ô theo thứ tự.
 
 5. **Chạy kiểm thử ngoại tuyến** (dùng dữ liệu mẫu `< 100 KB` trong `tests/du_lieu_mau/`, không cần kết nối mạng và không phụ thuộc `data/`):
    ```powershell
    pytest -q
-9cb3b19bd040c5a04cf7b7ebfbe000f341175
    ```
 
 ## Cau truc thu muc
 
 ```text
-Menu---Python-cho-KHDL/
+ProjectPythonchoKHDL/
 ├── README.md                              # Mô tả dự án và hướng dẫn chạy
 ├── PHAN_CONG.md                           # Bảng phân công công việc và số commit
 ├── requirements.txt                       # Danh sách thư viện phụ thuộc
@@ -143,11 +142,11 @@ Từ **1.334.792** dòng dữ liệu thô, sau khi làm sạch còn **1.314.706*
   - Giá trung vị tăng **7,40 lần**, từ **0,25 USD** (`1880s`) lên **1,85 USD** (`1980s` — thập kỷ có giá cao nhất).
   - Cụ thể: ổn định ở **0,25 USD** (`1880s–1900s`), nhích lên **0,30–0,45 USD** (`1910s–1930s`), giữ **0,40 USD** (`1940s`), rồi tăng mạnh lên **0,75 → 0,95 USD** (`1950s–1960s`) và **1,50 → 1,85 USD** (`1970s–1980s`).
 - **Chênh lệch giữa các loại địa điểm (`venue`, xét trên `187.408` dòng có nhãn `venue`, các nhóm từ 30 quan sát trở lên)**:
-  - Nhóm cao nhất là **`RELIG`** (**2,50 USD**, `n = 59`), thấp nhất là **`MIL`** (**0,12 USD**, `n = 75`), chênh lệch tối đa **20,83 lần**.
+  - Nhóm cao nhất là **`RELIG`** (**2,50 USD**, `n = 59`), thấp nhất là **`AA | MIL`** (**0,12 USD**, mỗi nhóm `n = 75`), chênh lệch tối đa **20,83 lần**.
   - Ở các nhóm quy mô lớn (≥ 9 thực đơn), **`HOTEL,RESTAURANT`** (**1,10 USD**, `n = 3.602`), **`HOTEL`** (**1,05 USD**, `n = 1.959`) và **`RESTAURANT`** (**0,90 USD**, `n = 6.636`) vẫn cao gấp **3,0–6,11 lần** so với **`COMMERCIAL`** (**0,30 USD**, `n = 158.516`), **`RAILROAD`** (**0,30 USD**, `n = 6.500`) và **`STEAMSHIP`** (**0,18 USD**, `n = 634`).
 
 ## Moi truong
 
 - **Hệ điều hành đã chạy thử**: Windows 11 (64-bit).
-- **Phiên bản Python**: Python `3.13.3` (môi trường ảo tạo bằng `venv`).
-ml`.
+- **Phiên bản Python**: Python `3.13.9` (môi trường ảo tạo bằng `venv`).
+- **Thư viện và tính tái lập**: Các gói phụ thuộc ghim phiên bản chính xác trong `requirements.txt`; giá trị `du_an.seed` cố định là `20262` trong `cau_hinh.yaml`.
