@@ -162,6 +162,18 @@ phan_tich:
   nam_ket_thuc: 1980
   top_n_mon_pho_bien: 10
   so_luong_toi_thieu_moi_nhom: 30
+  gia_toi_thieu: 0.0
+  cot_bat_buoc:
+    - "price"
+    - "menu_date"
+    - "currency"
+    - "venue"
+    - "dish_name"
+  tep_bang:
+    theo_thap_ky: "b1_gia_theo_thap_ky.csv"
+    theo_venue: "b2_gia_theo_venue.csv"
+    top_mon: "b3_top_mon_pho_bien.csv"
+    thap_ky_venue: "b4_thap_ky_va_venue.csv"
 
 bieu_do:
   dpi: 150

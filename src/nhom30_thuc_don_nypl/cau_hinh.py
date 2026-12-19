@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
@@ -29,6 +30,12 @@ DUONG_DAN_DON: tuple[str, ...] = (
 )
 KIEU_GHEP_HOP_LE: frozenset[str] = frozenset({"inner", "left"})
 DPI_TOI_THIEU: int = 150
+TEP_BANG_PHAN_TICH_BAT_BUOC: tuple[str, ...] = (
+    "theo_thap_ky",
+    "theo_venue",
+    "top_mon",
+    "thap_ky_venue",
+)
 
 
 class CauHinh:
@@ -66,6 +73,7 @@ class CauHinh:
         self._kiem_tra_duong_dan()
         self._kiem_tra_nap_du_lieu()
         self._kiem_tra_so()
+        self._kiem_tra_phan_tich()
 
     @classmethod
     def tu_tep(cls, duong_dan: str | Path = "cau_hinh.yaml") -> CauHinh:
@@ -415,6 +423,97 @@ class CauHinh:
                 tep=self._tep,
                 cot="nap_du_lieu.kieu_ghep",
             )
+
+    def _kiem_tra_phan_tich(self) -> None:
+        """Kiem tra cac tham so nghiep vu tuy chon va bat buoc trong muc phan_tich.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Khong tra ve gia tri (None).
+
+        Ngoai le:
+            LoiCauHinhError: khi cac tham so phan_tich sai kieu, am, khong huu han,
+                thieu hoac trung ten tep bang CSV.
+        """
+        pt = self.lay("phan_tich")
+        if "tien_te_muc_tieu" in pt:
+            tien_te = pt["tien_te_muc_tieu"]
+            if not isinstance(tien_te, str) or not tien_te.strip():
+                raise LoiCauHinhError(
+                    "tien_te_muc_tieu phai la chuoi khong rong.",
+                    tep=self._tep,
+                    cot="phan_tich.tien_te_muc_tieu",
+                )
+        for khoa in ("top_n_mon_pho_bien", "so_luong_toi_thieu_moi_nhom"):
+            if khoa in pt:
+                gt = pt[khoa]
+                if isinstance(gt, bool) or not isinstance(gt, int) or gt <= 0:
+                    raise LoiCauHinhError(
+                        f"{khoa} phai la so nguyen duong (> 0).",
+                        tep=self._tep,
+                        cot=f"phan_tich.{khoa}",
+                    )
+        if "gia_toi_thieu" in pt:
+            gia_min = pt["gia_toi_thieu"]
+            if (
+                isinstance(gia_min, bool)
+                or not isinstance(gia_min, (int, float))
+                or not math.isfinite(float(gia_min))
+                or float(gia_min) < 0
+            ):
+                raise LoiCauHinhError(
+                    "gia_toi_thieu phai la so huu han khong am.",
+                    tep=self._tep,
+                    cot="phan_tich.gia_toi_thieu",
+                )
+        if "cot_bat_buoc" in pt:
+            ds_cot = pt["cot_bat_buoc"]
+            if (
+                not isinstance(ds_cot, list)
+                or not ds_cot
+                or not all(isinstance(c, str) and c.strip() for c in ds_cot)
+                or len(set(ds_cot)) != len(ds_cot)
+            ):
+                raise LoiCauHinhError(
+                    "cot_bat_buoc phai la danh sach chuoi khong rong va khong trung.",
+                    tep=self._tep,
+                    cot="phan_tich.cot_bat_buoc",
+                )
+        if "tep_bang" in pt:
+            tep_bang = pt["tep_bang"]
+            if not isinstance(tep_bang, dict):
+                raise LoiCauHinhError(
+                    "tep_bang phai la tu dien.", tep=self._tep, cot="phan_tich.tep_bang"
+                )
+            ten_da_thay: set[str] = set()
+            for khoa in TEP_BANG_PHAN_TICH_BAT_BUOC:
+                if khoa not in tep_bang:
+                    raise LoiCauHinhError(
+                        "Thieu khoa cau hinh trong tep_bang.",
+                        tep=self._tep,
+                        cot=f"phan_tich.tep_bang.{khoa}",
+                    )
+                ten_tep = tep_bang[khoa]
+                self.kiem_tra_duong_dan_tuong_doi(
+                    ten_tep, f"phan_tich.tep_bang.{khoa}", self._tep
+                )
+                p = Path(ten_tep)
+                if ".." in p.parts or p.suffix.lower() != ".csv":
+                    raise LoiCauHinhError(
+                        "Ten tep bang phai la tep .csv nam trong thu muc bang dau ra.",
+                        tep=self._tep,
+                        cot=f"phan_tich.tep_bang.{khoa}",
+                    )
+                chuan = ten_tep.casefold()
+                if chuan in ten_da_thay:
+                    raise LoiCauHinhError(
+                        "Ten tep bang dau ra khong duoc trung nhau.",
+                        tep=self._tep,
+                        cot=f"phan_tich.tep_bang.{khoa}",
+                    )
+                ten_da_thay.add(chuan)
 
     def __repr__(self) -> str:
         """Tra ve chuoi mo ta tep nguon, seed va cac nhom khoa da nap.
