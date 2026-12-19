@@ -1,5 +1,7 @@
-# Bat buoc theo Muc 4.1 & Phu luc A (DoAn_CuoiKy.pdf)
-data/
+# Bo qua tep trung gian/ket qua sinh tu ma; theo doi data/raw/ theo yeu cau moi
+data/*
+!data/raw/
+data/raw/.gitkeep
 .venv/
 __pycache__/
 ket_qua/
