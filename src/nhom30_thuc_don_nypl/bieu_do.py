@@ -14,7 +14,7 @@ import pandas as pd
 
 from .cau_hinh import CauHinh
 from .nap import _tai_cau_hinh_mac_dinh
-from .phan_tich import BoPhanTich
+from .phan_tich import BoPhanTich, _duong_dan_hien_thi
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,11 @@ class BoVeBieuDo:
         """Luu Figure ra tep voi dpi cau hinh va dong Figure ngay sau do."""
         fig.savefig(duong_dan, dpi=self._dpi, bbox_inches="tight")
         plt.close(fig)
-        logger.info("Da xuat bieu do '%s' (dpi=%d).", duong_dan, self._dpi)
+        logger.info(
+            "Da xuat bieu do '%s' (dpi=%d).",
+            _duong_dan_hien_thi(duong_dan, duong_dan.parent),
+            self._dpi,
+        )
         return duong_dan
 
     def _ve_gia_theo_thap_ky(self, bang: pd.DataFrame, thu_muc: Path) -> Path:

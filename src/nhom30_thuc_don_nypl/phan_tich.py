@@ -36,6 +36,18 @@ TEP_BANG_MAC_DINH: dict[str, str] = {
 DAU_PHAN_CACH_DONG_HANG: str = " | "
 
 
+def _duong_dan_hien_thi(duong_dan: Path, thu_muc: Path) -> str:
+    """Chuyen duong dan tep thanh chuoi tuong doi POSIX gon de ghi nhat ky."""
+    p = duong_dan.resolve()
+    cwd = Path.cwd().resolve()
+    if p.is_relative_to(cwd):
+        return p.relative_to(cwd).as_posix()
+    dich = thu_muc.resolve()
+    if p.is_relative_to(dich):
+        return f"{dich.name}/{p.relative_to(dich).as_posix()}"
+    return p.name
+
+
 class BoPhanTich:
     """Tong hop so lieu va tra loi cau hoi bien dong gia theo thap ky va venue.
 
@@ -601,7 +613,11 @@ class BoPhanTich:
             duong_dan.parent.mkdir(parents=True, exist_ok=True)
             bang.to_csv(duong_dan, index=False, encoding=self._ma_hoa)
             ket_qua.append(duong_dan)
-            logger.info("Da ghi bang tong hop '%s' (%d dong).", duong_dan, len(bang))
+            logger.info(
+                "Da ghi bang tong hop '%s' (%d dong).",
+                _duong_dan_hien_thi(duong_dan, dich),
+                len(bang),
+            )
         return ket_qua
 
     def __len__(self) -> int:

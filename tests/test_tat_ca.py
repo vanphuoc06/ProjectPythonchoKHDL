@@ -65,3 +65,13 @@ def test_chay_tat_ca_va_tao_tom_tat(tmp_path: Path, capsys) -> None:
     assert len(du_lieu["hinh"]) == 5
     assert len(du_lieu["bang"]) == 4
     assert {p.name: p.read_bytes() for p in (goc / "data" / "raw").iterdir()} == truoc_raw
+
+    tep_log = goc / "ket_qua" / "nhat_ky.log"
+    assert tep_log.is_file()
+    noi_dung_log = tep_log.read_text(encoding="utf-8")
+    assert str(goc) not in noi_dung_log
+    assert goc.as_posix() not in noi_dung_log
+    assert str(GOC_KHO) not in noi_dung_log
+    assert GOC_KHO.as_posix() not in noi_dung_log
+    assert "bang/b1_gia_theo_thap_ky.csv" in noi_dung_log
+    assert "hinh/h1_gia_trung_vi_theo_thap_ky.png" in noi_dung_log
