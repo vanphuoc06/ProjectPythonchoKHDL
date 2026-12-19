@@ -319,3 +319,13 @@ def test_xuat_cac_bang_chan_thoat_thu_muc(tmp_path: Path) -> None:
     pt._tep_bang["theo_thap_ky"] = "../thoat_ra.csv"
     with pytest.raises(LoiCauHinhError):
         pt.xuat_cac_bang(tmp_path / "bang")
+
+
+def test_du_lieu_muc_tieu_menu_date_nam_float_va_hon_hop() -> None:
+    """Phan tich dung khi menu_date la float 1900.0 (khong ep thanh 1970) hoac mix YYYY."""
+    df = _tao_bang_sach_mau().iloc[:4].copy().reset_index(drop=True)
+    df["menu_date"] = pd.Series([1900.0, "1910", "1950-06-01", float("nan")], dtype=object)
+    ch = _cau_hinh_tuy_chinh(so_luong_toi_thieu_moi_nhom=1)
+    muc_tieu = BoPhanTich(df, ch).du_lieu_muc_tieu()
+    assert list(muc_tieu["nam"]) == [1900, 1910, 1950]
+    assert list(muc_tieu["thap_ky"]) == [1900, 1910, 1950]

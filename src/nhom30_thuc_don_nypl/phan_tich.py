@@ -243,7 +243,16 @@ class BoPhanTich:
         tien_te_chuan = df["currency"].astype("string").str.strip()
         hop_le_tien_te = (tien_te_chuan == self._tien_te).fillna(False).to_numpy(dtype=bool)
 
-        ngay = pd.to_datetime(df["menu_date"], errors="coerce")
+        # Neu cot ngay dang int/float (`1900.0`) hoac mix `YYYY` voi `YYYY-MM-DD`,
+        # chuan ve `YYYY` truoc khi ep ISO8601 de tranh float bi ep thanh 1970 ns
+        cot_ngay = df["menu_date"]
+        if pd.api.types.is_datetime64_any_dtype(cot_ngay):
+            ngay = pd.to_datetime(cot_ngay)
+        else:
+            txt_ngay = cot_ngay.astype("string").str.strip()
+            txt_ngay = txt_ngay.str.replace(r"^(\d{4})\.0+$", r"\1", regex=True)
+            txt_ngay = txt_ngay.mask(txt_ngay.str.match(r"^\d+(\.\d+)+$", na=False))
+            ngay = pd.to_datetime(txt_ngay, errors="coerce", format="ISO8601")
         nam = ngay.dt.year
         hop_le_ngay = (
             (ngay.notna() & nam.between(self._nam_bat_dau, self._nam_ket_thuc))
