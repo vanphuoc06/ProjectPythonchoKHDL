@@ -30,47 +30,15 @@
 % --- Utilities and Code ---
 \usepackage{listings}
 \usepackage{xcolor}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 \usepackage{tocloft}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart}
 \usepackage[colorlinks=true]{hyperref} % Clickable links
 
-% ======================== COLOR & LISTINGS STYLE ========================
-\definecolor{codegreen}{rgb}{0,0.45,0}
-\definecolor{codegray}{rgb}{0.45,0.45,0.45}
-\definecolor{codepurple}{rgb}{0.55,0,0.75}
-\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
-\definecolor{keywordblue}{rgb}{0.0,0.0,0.7}
+% ======================== COLORS ========================
 \definecolor{tblhead}{RGB}{226,236,248}
 \definecolor{umlfill}{RGB}{240,246,252}
 \definecolor{umldraw}{RGB}{30,75,130}
-
-\lstdefinestyle{pythonstyle}{
-    backgroundcolor=\color{backcolour},
-    commentstyle=\color{codegreen}\itshape,
-    keywordstyle=\color{keywordblue}\bfseries,
-    numberstyle=\tiny\color{codegray},
-    stringstyle=\color{codepurple},
-    basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,
-    breaklines=true,
-    captionpos=t,
-    keepspaces=true,
-    numbers=left,
-    numbersep=8pt,
-    showspaces=false,
-    showstringspaces=false,
-    showtabs=false,
-    tabsize=4,
-    language=Python,
-    frame=single,
-    rulecolor=\color{codegray!70},
-    xleftmargin=1.5em,
-    framexleftmargin=1em
-}
-\lstset{style=pythonstyle}
 
 % ======================== HEADER / FOOTER ========================
 \pagestyle{fancy}
@@ -111,9 +79,8 @@
 
     \includegraphics[width=8cm]{logo.png}\\[0.5cm]
 
-    {\Huge \textbf{Báo cáo đồ án}}\\[0.6cm]
+    {\Huge \textbf{Phân tích biến động giá món ăn lịch sử trong thực đơn NYPL (1880--1980)}}\\[0.6cm]
     {\large \textbf{Môn học:} Python cho Khoa học dữ liệu (MTH10605)}\\[0.35cm]
-    {\large \textbf{Đề tài:} Phân tích biến động giá món ăn lịch sử trong thực đơn NYPL (1880--1980)}\\[0.25cm]
     {\normalsize \textbf{Nhóm thực hiện:} Nhóm 30}\\[1.1cm]
 
     {\large \textbf{Sinh viên thực hiện:}}\\[0.3cm]
@@ -138,34 +105,32 @@
 \pagenumbering{arabic}
 
 % ================================================================
-%        PHẦN 1: LÝ DO CHỌN ĐỀ TÀI & PHƯƠNG PHÁP NGHIÊN CỨU
+%        PHẦN 1: LÝ DO CHỌN ĐỀ TÀI & PIPELINE THỰC HIỆN
 % ================================================================
-\section{Lý do chọn đề tài và phương pháp nghiên cứu}
+\section{Lý do chọn đề tài và pipeline xử lý}
 
 \subsection{Đề tài và câu hỏi phân tích}
-Nhóm thực hiện phân tích bộ dữ liệu mở lịch sử \textit{What's on the Menu?} của Thư viện Công cộng New York (NYPL), gồm 4 bảng quan hệ ghi lại thực đơn, trang thực đơn, danh mục món ăn và giá niêm yết từ cuối thế kỷ XIX đến cuối thế kỷ XX. Từ mục tiêu trả lời bằng số liệu cụ thể, nhóm xác định câu hỏi phân tích trung tâm:
+Nhóm thực hiện phân tích bộ dữ liệu mở lịch sử \textit{What's on the Menu?} của Thư viện Công cộng New York (NYPL), gồm 4 bảng quan hệ ghi lại thực đơn, trang thực đơn, danh mục món ăn và giá niêm yết từ cuối thế kỷ XIX đến cuối thế kỷ XX. Câu hỏi phân tích trung tâm được xác định như sau:
 
 \begin{tcolorbox}[colback=tblhead!45, colframe=umldraw, boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=5pt, bottom=5pt]
 \textit{"Trong các thực đơn tính bằng USD (Dollars) giai đoạn 1880--1980, giá trung vị các món ăn phổ biến biến động theo thập kỷ như thế nào và chênh lệch bao nhiêu lần giữa các loại địa điểm (venue)?"}
 \end{tcolorbox}
 
-Câu hỏi gồm hai vế gắn chặt với nhau: vế thứ nhất theo dõi xu hướng mặt bằng giá danh nghĩa theo thời gian (\texttt{thap\_ky}) trên cùng rổ món phổ biến để tránh nhiễu cơ cấu món; vế thứ hai đo lường mức độ phân tầng giá theo loại hình phục vụ (\texttt{venue}).
-
 \subsection{Lý do chọn đề tài}
-Đề tài được lựa chọn dựa trên ba cơ sở chính:
-\begin{enumerate}[leftmargin=0.65cm, itemsep=2pt]
-    \item \textbf{Ý nghĩa kinh tế -- lịch sử rõ nét (Ý A)}: Bộ dữ liệu trải dài một thế kỷ (1880--1980) với hơn 1,33 triệu mục món niêm yết, cho phép quan sát sự thay đổi mặt bằng giá ăn uống qua các sự kiện như Thế chiến I, Đại suy thoái 1930, kiểm soát giá thời Thế chiến II và lạm phát hậu chiến, cũng như sự chênh lệch giữa khách sạn, nhà hàng, quán bình dân thương mại hay tàu hỏa, tàu thủy.
-    \item \textbf{Thỏa mãn trọn vẹn 5 điều kiện dữ liệu và Phụ lục Hai nguồn (Ý B)}: Đề tài thực hiện ghép thật 4 bảng khác lược đồ cột thông qua khóa có tên (\texttt{MenuItem.csv} nặng $\approx 113{,}15$~MB; 1.334.792 dòng sau ghép); có đủ cả 4 nhóm khuyết tật tự nhiên (thiếu, trùng, sai kiểu/miền, danh mục chưa chuẩn hóa); có cột ngày \texttt{date} và giấy phép mở \textbf{CC0 1.0 Public Domain}. Bỏ đi bất kỳ bảng nào trong 4 bảng cũng làm mất khóa nối hoặc mất biến đo lường (\texttt{currency}, \texttt{venue}, \texttt{dish\_name}, \texttt{price}) để trả lời câu hỏi.
-    \item \textbf{Tính tự nhiên cho thiết kế hướng đối tượng (OOP)}: Bốn tệp CSV đóng vai trò khác nhau (3 bảng danh mục phải kiểm tra khóa chính duy nhất và 1 bảng chi tiết có hai khóa ngoại), đòi hỏi lớp trừu tượng \texttt{NguonDuLieu(ABC)} cùng hai lớp con kế thừa và tách biệt rạch ròi các lớp tải, cấu hình YAML, hợp nhất, làm sạch bất biến, phân tích NumPy/pandas và trực quan hóa Matplotlib.
+Đề tài được lựa chọn dựa trên ba cơ sở cốt lõi:
+\begin{enumerate}[leftmargin=0.65cm, itemsep=1.5pt]
+    \item \textbf{Ý nghĩa kinh tế -- lịch sử}: Bộ dữ liệu trải dài 100 năm (1880--1980) với hơn 1,33 triệu mục món, phản ánh rõ biến động giá qua Thế chiến I, Đại suy thoái 1930, Thế chiến II và lạm phát hậu chiến giữa các loại hình quán bình dân, nhà hàng và khách sạn.
+    \item \textbf{Đáp ứng trọn vẹn 5 điều kiện dữ liệu \& Phụ lục Hai nguồn}: Ghép thật 4 bảng khác lược đồ qua khóa có tên (\texttt{MenuItem.csv} $\approx 113{,}15$~MB; 1.334.792 dòng); đủ 4 nhóm khuyết tật tự nhiên; có cột ngày \texttt{date}.
+    \item \textbf{Phù hợp môn học}: Bốn tệp CSV có vai trò khác nhau (3 bảng danh mục kiểm tra khóa chính duy nhất, 1 bảng chi tiết chứa hai khóa ngoại), hai lớp con kế thừa, cấu hình YAML, làm sạch, phân tích và vẽ biểu đồ.
 \end{enumerate}
 
-\subsection{Phương pháp nghiên cứu khoa học (PPNCKH) và quy trình thực hiện}
-Nhóm triển khai quy trình khoa học dữ liệu một chiều khép kín theo chuẩn Cookiecutter Data Science (Mục 4 của đề bài), đảm bảo tính tái lập và kiểm chứng định lượng ở mọi công đoạn:
-\begin{enumerate}[leftmargin=0.65cm, itemsep=2pt]
-    \item \textbf{Thu thập \& hợp nhất có kiểm soát}: Lớp \texttt{BoTaiDuLieu} tự động tải và giải nén bộ dữ liệu thô vào \texttt{data/raw/} (chỉ đọc) khi chưa có bộ đệm. Lớp \texttt{BoHopNhat} thực hiện 3 bước nối trái tuần tự bằng \texttt{pd.merge(..., how="left", validate="many\_to\_one")} để giữ nguyên 1.334.792 dòng gốc và ghi nhật ký số dòng không khớp khóa ở từng bước.
-    \item \textbf{Tiền xử lý bất biến theo cấu hình}: Mọi ngưỡng hợp lệ, khóa khử trùng và bảng ánh xạ chuẩn hóa đọc tập trung từ \texttt{cau\_hinh.yaml}; lớp \texttt{BoLamSach} sao chép sâu bảng đầu vào, không làm biến đổi dữ liệu gốc và đảm bảo tính lũy đẳng.
-    \item \textbf{Thống kê mô tả kháng ngoại lai}: Do phân phối giá lệch phải rất mạnh, nhóm dùng \textbf{trung vị (median)} và \textbf{khoảng tứ phân vị ($Q_{25}$--$Q_{75}$)} tính vector hóa bằng NumPy làm thước đo chủ đạo thay cho trung bình cộng; tách đúng phạm vi lọc (\texttt{750.691} dòng USD giai đoạn 1880--1980 và \texttt{187.408} dòng có nhãn \texttt{venue}).
-    \item \textbf{Trực quan hóa \& kiểm chứng}: Xuất 5 biểu đồ chuẩn $\ge 150$~dpi, đối chiếu kết quả bằng 77 ca kiểm thử \texttt{pytest} (bao gồm 3 ca biên bắt buộc và kiểm thử bất biến) với hạt giống cố định \texttt{seed = 20262}.
+\subsection{Phương pháp thực hiện và pipeline xử lý}
+Nhóm triển khai pipeline bảo đảm tính tái lập và kiểm chứng định lượng ở mọi công đoạn:
+\begin{enumerate}[leftmargin=0.65cm, itemsep=1.5pt]
+    \item \textbf{Nạp \& hợp nhất (\texttt{BoHopNhat})}: Đọc 4 tệp CSV từ \texttt{data/raw/} và ghép trái qua 3 khóa có tên bằng \texttt{pd.merge(..., validate="many\_to\_one")}, giữ nguyên 1.334.792 dòng và ghi nhật ký số dòng không khớp.
+    \item \textbf{Khảo sát \& tiền xử lý theo YAML (\texttt{BoLamSach})}: Dựa trên EDA (4 khuyết tật và giá lệch phải mạnh), đọc mọi quy tắc từ \texttt{cau\_hinh.yaml} và làm sạch bất biến trên bản sao sâu (\texttt{deep=True}). 
+    \item \textbf{Thống kê mô tả  (\texttt{BoPhanTich})}: Vì phân phối giá vẫn lệch phải sau làm sạch ($Q_{75}=1{,}00$ vs trung bình $=12{,}79$), dùng trung vị và $Q_{25}$--$Q_{75}$ bằng NumPy trên 752.405 dòng Dollars (1880--1980; 187.578 dòng có \texttt{venue}).
+    \item \textbf{Trực quan hóa \& kiểm chứng (\texttt{BoVeBieuDo}, \texttt{pytest})}: Xuất 5 biểu đồ chuẩn $\ge 150$~dpi; kiểm chứng toàn luồng bằng 112 testcases \texttt{pytest} (gồm 3 testcase biên và bất biến) với hạt giống cố định \texttt{seed = 20262}.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -178,12 +143,12 @@ Nhóm triển khai quy trình khoa học dữ liệu một chiều khép kín th
 \node[box] (b1) {\textbf{1. Nạp \& Hợp nhất}\\4 CSV $\rightarrow$ ghép khóa có tên (\texttt{BoHopNhat})};
 \node[box, right=of b1] (b2) {\textbf{2. Làm sạch}\\4 nhóm khuyết tật theo YAML (\texttt{BoLamSach})};
 \node[box, right=of b2] (b3) {\textbf{3. Phân tích}\\Lọc USD 1880--1980, NumPy/pandas (\texttt{BoPhanTich})};
-\node[box, right=of b3] (b4) {\textbf{4. Kết quả \& Kiểm chứng}\\5 hình PNG, 4 CSV, JSON, 77 \texttt{pytest}};
+\node[box, right=of b3] (b4) {\textbf{4. Kết quả \& Kiểm chứng}\\5 hình PNG, 4 CSV, JSON, 112 \texttt{pytest}};
 \draw[arr] (b1) -- (b2);
 \draw[arr] (b2) -- (b3);
 \draw[arr] (b3) -- (b4);
 \end{tikzpicture}
-\caption{Quy trình xử lý một chiều từ dữ liệu thô đến kết quả phân tích của Nhóm 30.}
+\caption{Pipeline xử lý.}
 \label{fig:overview-flow}
 \end{figure}
 
@@ -192,15 +157,15 @@ Nhóm triển khai quy trình khoa học dữ liệu một chiều khép kín th
 % ================================================================
 \section{Tập dữ liệu và phân tích dữ liệu khuyết}
 
-\subsection{Nguồn dữ liệu, đặc trưng và phân phối biến mục tiêu}
-Bộ dữ liệu xuất ngày \texttt{01/08/2021} từ kho lưu trữ công khai của NYPL gồm 4 tệp CSV rời nhau (tổng dung lượng $\approx 146{,}22$~MB, giấy phép \textbf{CC0 1.0 Public Domain}, không chứa thông tin định danh cá nhân PII). Bảng~\ref{tab:raw-files} tóm tắt quy mô và quan hệ khóa của từng tệp nguồn.
+\subsection{Nguồn dữ liệu, lược đồ quan hệ và phân phối biến mục tiêu}
+Bộ dữ liệu xuất ngày \texttt{01/08/2021} từ kho lưu trữ công khai của NYPL gồm 4 tệp CSV rời nhau (tổng dung lượng $\approx 146{,}22$~MB). Bảng~\ref{tab:raw-files} và Hình~\ref{fig:dataset-erd} trình bày quy mô cùng mối quan hệ 1--N giữa 4 bảng nguồn.
 
 \begin{table}[H]
 \centering
-\caption{Quy mô và vai trò khóa của 4 tệp CSV nguồn trong \texttt{data/raw/}}
+\caption{Thông tin 4 tệp CSV nguồn trong \texttt{data/raw/}}
 \label{tab:raw-files}
 \footnotesize
-\begin{tabularx}{\textwidth}{|l|r|r|r|l|X|}
+\begin{tabularx}{\textwidth}{|l|c|c|c|l|X|}
 \hline
 \rowcolor{tblhead}
 \textbf{Tệp nguồn} & \textbf{Dung lượng} & \textbf{Số dòng} & \textbf{Số cột} & \textbf{Khóa chính / Ngoại} & \textbf{Nội dung chính} \\
@@ -212,41 +177,80 @@ Bộ dữ liệu xuất ngày \texttt{01/08/2021} từ kho lưu trữ công khai
 \end{tabularx}
 \end{table}
 
-\textbf{Số lượng đặc trưng và vai trò từng nhóm đặc trưng}: Từ 45 trường thô ban đầu, khâu nạp loại bỏ 3 cột trống 100\% (\texttt{keywords}, \texttt{language}, \texttt{location\_type}) và 20 cột siêu dữ liệu ảnh/tọa độ/URL không phục vụ bài toán giá (chi tiết đầy đủ từng trường ở Phụ lục~\ref{sec:app-dict}), giữ lại \textbf{19 đặc trưng} (11 bắt buộc + 8 tùy chọn) trong bảng hợp nhất và tạo thêm \textbf{2 đặc trưng dẫn xuất} (\texttt{nam}, \texttt{thap\_ky}) ở khâu phân tích:
-\begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
-    \item \textbf{Nhóm khóa định danh \& liên kết (4 cột)}: \texttt{menu\_item\_id}, \texttt{menu\_page\_id}, \texttt{menu\_id}, \texttt{dish\_id} --- liên kết giữa mục món, trang, thực đơn và danh mục món; trong đó cặp \texttt{(menu\_page\_id, dish\_id)} dùng để khử bản ghi trùng.
-    \item \textbf{Biến đo lường mục tiêu (2 cột)}: \texttt{price} (giá niêm yết chính, biến mục tiêu phân tích theo USD) và \texttt{high\_price} (cận trên khi thực đơn ghi khoảng giá; dùng kiểm tra đảo cặp với \texttt{price}).
-    \item \textbf{Biến điều kiện lọc \& phân nhóm chính (5 cột)}: \texttt{currency}, \texttt{currency\_symbol} (lọc nhóm tiền tệ \texttt{Dollars}), \texttt{menu\_date} (lọc giai đoạn 1880--1980 và trích \texttt{nam}, \texttt{thap\_ky}), \texttt{venue} (phân nhóm loại địa điểm), \texttt{dish\_name} (chọn Top 10 món ăn phổ biến nhất).
-    \item \textbf{Biến ngữ cảnh \& bổ trợ (8 cột tùy chọn)}: \texttt{event}, \texttt{place}, \texttt{sponsor}, \texttt{page\_number}, \texttt{first\_appeared}, \texttt{last\_appeared}, \texttt{menus\_appeared}, \texttt{times\_appeared} --- phục vụ kiểm tra miền hợp lệ và đối chiếu ngữ cảnh lịch sử.
-\end{itemize}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    tbl/.style={draw=umldraw, fill=umlfill, rectangle split, rectangle split parts=2, align=left, font=\scriptsize, inner sep=4pt, line width=0.6pt},
+    rel/.style={-{Latex[length=2.1mm]}, thick, umldraw}
+]
+\node[tbl] (Menu) at (0, 0) {
+    \textbf{Menu} (17.547 dòng)
+    \nodepart{second}
+    \textbf{PK} \texttt{id}\\
+    \texttt{date}, \texttt{currency}, \texttt{currency\_symbol}\\
+    \texttt{venue}, \texttt{event}, \texttt{sponsor}
+};
+\node[tbl] (MenuPage) at (5.3, 0) {
+    \textbf{MenuPage} (66.937 dòng)
+    \nodepart{second}
+    \textbf{PK} \texttt{id}\\
+    \textbf{FK} \texttt{menu\_id}\\
+    \texttt{page\_number}
+};
+\node[tbl] (MenuItem) at (10.9, 0) {
+    \textbf{MenuItem} (1.334.792 dòng)
+    \nodepart{second}
+    \textbf{PK} \texttt{id}\\
+    \textbf{FK} \texttt{menu\_page\_id}, \textbf{FK} \texttt{dish\_id}\\
+    \texttt{price}, \texttt{high\_price}
+};
+\node[tbl] (Dish) at (16.6, 0) {
+    \textbf{Dish} (428.146 dòng)
+    \nodepart{second}
+    \textbf{PK} \texttt{id}\\
+    \texttt{name}\\
+    \texttt{first\_appeared}, \texttt{last\_appeared}
+};
 
-\textbf{Phân phối biến mục tiêu (\texttt{price}) và nhãn (\texttt{currency}, \texttt{venue})}: Trên \texttt{1.314.706} dòng sau làm sạch, nhãn \texttt{Dollars} chiếm tỷ trọng áp đảo với \textbf{854.288 dòng} ($\approx 64{,}98\%$), tiếp theo là nhóm thiếu tiền tệ (\texttt{362.592} dòng, $27{,}58\%$), \texttt{Deutsche Marks} (\texttt{35.637}), \texttt{Francs} (\texttt{15.195}), \texttt{Canadian Dollars} (\texttt{11.219}), \texttt{Swiss Francs} (\texttt{4.468}), \texttt{Shillings} (\texttt{3.989}) và các tiền tệ khác. Sau khi lọc đúng điều kiện (\texttt{currency == "Dollars"}, năm trong \texttt{1880--1980}, \texttt{price > 0}, có \texttt{dish\_name}), tập phân tích còn \textbf{750.691 dòng USD hợp lệ}, trong đó chỉ \textbf{187.408 dòng} ($24{,}96\%$) có nhãn \texttt{venue}. Phân phối giá của \texttt{price} lệch phải rất mạnh (đa số món phổ biến từ $0{,}10$ đến $1{,}50$~USD nhưng vẫn có các món tiệc hạng sang kéo dài lên hàng chục USD, khiến độ lệch chuẩn ở nhóm \texttt{COMMERCIAL} đạt $8{,}88$~USD dù trung vị chỉ $0{,}30$~USD). Do đó, nhóm sử dụng \textbf{trung vị} và \textbf{IQR ($Q_{25}$--$Q_{75}$)} thay vì trung bình cộng.
+\draw[rel] (Menu.east) -- node[above, pos=0.14, font=\scriptsize\bfseries]{1} node[above, pos=0.86, font=\scriptsize\bfseries]{N} node[below, font=\tiny]{\texttt{menu\_id}} (MenuPage.west);
+\draw[rel] (MenuPage.east) -- node[above, pos=0.14, font=\scriptsize\bfseries]{1} node[above, pos=0.86, font=\scriptsize\bfseries]{N} node[below, font=\tiny]{\texttt{menu\_page\_id}} (MenuItem.west);
+\draw[rel] (Dish.west) -- node[above, pos=0.14, font=\scriptsize\bfseries]{1} node[above, pos=0.86, font=\scriptsize\bfseries]{N} node[below, font=\tiny]{\texttt{dish\_id}} (MenuItem.east);
+\end{tikzpicture}
+}
+\caption{Lược đồ quan hệ 1--N (ERD) giữa 4 bảng dữ liệu gốc NYPL.}
+\label{fig:dataset-erd}
+\end{figure}
 
-\subsection{Phân tích dữ liệu khuyết và cơ chế khuyết (MCAR / MAR / MNAR)}
-Toàn bộ bảng hợp nhất \texttt{1.334.792} dòng $\times$ \texttt{19} cột có tổng cộng \textbf{5.280.690 ô khuyết} (bao gồm \texttt{NaN} và các chuỗi giữ chỗ như \texttt{""}, \texttt{N/A}, \texttt{NULL}, \texttt{Unknown}, \texttt{-}). Bảng~\ref{tab:missing-stats} tổng hợp số liệu khuyết thực tế và phân loại cơ chế khuyết cho từng nhóm cột.
+\textbf{Số lượng đặc trưng và vai trò từng nhóm đặc trưng}: Từ 45 cột thô ban đầu ở 4 bảng nguồn (Bảng~\ref{tab:raw-files}), nhóm xử lý bỏ 3 cột trống 100\% (\texttt{keywords}, \texttt{language}, \texttt{location\_type}) và 20 cột metadata ảnh/tọa độ/URL không phục vụ bài toán giá (Phụ lục~\ref{sec:app-dict}), còn 22 cột phân bố ở 4 bảng; khi ghép nối qua 3 khóa (\texttt{menu\_page\_id}, \texttt{menu\_id}, \texttt{dish\_id}), 3 cặp khóa chính--ngoại gộp chung nên bảng hợp nhất còn đúng \textbf{19 đặc trưng} (11 cột bắt buộc + 8 tùy chọn), sau đó tạo thêm \textbf{2 đặc trưng} (\texttt{nam}, \texttt{thap\_ky}) ở khâu phân tích:
+
+\textbf{Phân phối biến (\texttt{price})}: Phân phối \texttt{price} lệch phải rất mạnh (đa số món phổ biến từ $0{,}10$ đến $1{,}50$~USD nhưng vẫn có món tiệc hạng sang lên hàng chục USD, khiến độ lệch chuẩn của \texttt{COMMERCIAL} đạt $8{,}88$~USD dù trung vị chỉ $0{,}30$~USD). Do đó, nhóm sử dụng \textbf{trung vị} và \textbf{IQR ($Q_{25}$--$Q_{75}$)} thay vì trung bình cộng.
+
+\subsection{Thống kê dữ liệu khuyết và hướng xử lý}
+Toàn bộ bảng hợp nhất \texttt{1.334.792} dòng $\times$ \texttt{19} cột có tổng cộng \textbf{5.280.690 ô khuyết} (bao gồm \texttt{NaN} và các chuỗi giữ chỗ như \texttt{""}, \texttt{N/A}, \texttt{NULL}, \texttt{Unknown}, \texttt{-}). Bảng~\ref{tab:missing-stats} tổng hợp số liệu khuyết thực tế và cách xử lý cho từng nhóm cột.
 
 \begin{table}[H]
 \centering
-\caption{Thống kê dữ liệu khuyết trên 1.334.792 dòng hợp nhất và phân loại cơ chế khuyết}
+\caption{Thống kê dữ liệu khuyết trên 1.334.792 dòng hợp nhất}
 \label{tab:missing-stats}
 \footnotesize
-\begin{tabularx}{\textwidth}{|l|r|r|l|X|}
+\begin{tabular}{|l|c|c|}
 \hline
 \rowcolor{tblhead}
-\textbf{Cột dữ liệu} & \textbf{Số dòng khuyết} & \textbf{Tỷ lệ (\%)} & \textbf{Cơ chế khuyết} & \textbf{Nguyên nhân \& Cách xử lý} \\
+\textbf{Cột dữ liệu} & \textbf{Số dòng khuyết} & \textbf{Tỷ lệ (\%)} \\
 \hline
-\texttt{high\_price} & 1.242.812 & 93,11\% & MNAR & Phần lớn món ăn chỉ niêm yết một mức giá đơn lẻ thay vì khoảng giá. Giữ \texttt{NaN}, không điền bù. \\ \hline
-\texttt{event} & 888.699 & 66,58\% & MAR & Thực đơn thường nhật ít ghi sự kiện đặc biệt hơn thực đơn tiệc. Chuẩn hóa chuỗi giữ chỗ về \texttt{NaN}. \\ \hline
-\texttt{place} & 873.980 & 65,48\% & MAR & Tùy thuộc thực đơn có in tên thành phố/địa danh trên bìa hay không. Giữ nguyên \texttt{NaN}. \\ \hline
-\texttt{venue} & 866.322 & 64,90\% & MAR & Tùy thuộc giai đoạn và đợt biên mục của thư viện NYPL (đầu thế kỷ thiếu nhãn nhiều). Lọc riêng khi phân tích theo địa điểm. \\ \hline
-\texttt{price} & 446.248 & 33,43\% & MNAR & Món dùng chung cả bàn hoặc thực đơn không ghi giá riêng từng món. Không điền bù để tránh làm lệch trung vị. \\ \hline
-\texttt{currency} & 367.104 & 27,50\% & MAR & Thực đơn cổ hoặc thiếu bìa không ghi tên tiền tệ. Giữ \texttt{NaN}, chỉ phân tích dòng chắc chắn là \texttt{Dollars}. \\ \hline
-\texttt{currency\_symbol} & 367.104 & 27,50\% & MAR & Đi kèm với \texttt{currency}. Chuẩn hóa ký hiệu dựa theo bối cảnh \texttt{currency}. \\ \hline
-\texttt{sponsor} & 101.870 & 7,63\% & MAR & Thiếu tên nhà hàng/đơn vị phát hành trên bản quét. Giữ \texttt{NaN}. \\ \hline
-\texttt{page\_number} & 63.175 & 4,73\% & MCAR & Trang không đánh số hoặc bỏ sót khi số hóa. Ép \texttt{Int64} cho phép khuyết. \\ \hline
-\texttt{menu\_date} & 59.977 & 4,49\% & MCAR / MAR & Thực đơn không in ngày phát hành hoặc năm sai miền (\texttt{0}, \texttt{2928}). Lọc bỏ ở bước phân tích theo thập kỷ. \\ \hline
-\texttt{dish\_id}, \texttt{dish\_name} & 241 -- 244 & 0,02\% & MCAR & 241 dòng \texttt{dish\_id} trống và 244 dòng không khớp \texttt{Dish.csv} khi nối khóa. Không coi hai dòng thiếu \texttt{dish\_id} là trùng. \\ \hline
-\end{tabularx}
+\texttt{high\_price} & 1.242.812 & 93,11\% \\ \hline
+\texttt{event} & 888.699 & 66,58\% \\ \hline
+\texttt{place} & 873.980 & 65,48\% \\ \hline
+\texttt{venue} & 866.322 & 64,90\% \\ \hline
+\texttt{price} & 446.248 & 33,43\% \\ \hline
+\texttt{currency} & 367.104 & 27,50\% \\ \hline
+\texttt{currency\_symbol} & 367.104 & 27,50\% \\ \hline
+\texttt{sponsor} & 101.870 & 7,63\% \\ \hline
+\texttt{page\_number} & 63.175 & 4,73\% \\ \hline
+\texttt{menu\_date} & 59.977 & 4,49\% \\ \hline
+\texttt{dish\_id}, \texttt{dish\_name} & 241 -- 244 & 0,02\% \\ \hline
+\end{tabular}
 \end{table}
 
 % ================================================================
@@ -255,8 +259,7 @@ Toàn bộ bảng hợp nhất \texttt{1.334.792} dòng $\times$ \texttt{19} c�
 \section{Thiết kế hướng đối tượng (Class \& UML)}
 
 \subsection{Sơ đồ lớp UML và kiến trúc gói mã nguồn}
-Toàn bộ chương trình đặt trong gói \texttt{src/nhom30\_thuc\_don\_nypl/} gồm \textbf{15 lớp} (9 lớp nghiệp vụ và 6 lớp ngoại lệ kế thừa từ \texttt{Exception}), điều phối qua điểm vào duy nhất \texttt{chay.py}. Hình~\ref{fig:uml-diagram} minh họa quan hệ kế thừa, hợp thành (composition), tham chiếu và phụ thuộc giữa các lớp theo chuẩn UML.
-
+Toàn bộ chương trình đặt trong folder \texttt{src/nhom30\_thuc\_don\_nypl/} gồm \textbf{14 lớp} . Hình~\ref{fig:uml-diagram} minh họa quan hệ kế thừa, hợp thành và phụ thuộc giữa các lớp .
 \begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
@@ -267,18 +270,8 @@ Toàn bộ chương trình đặt trong gói \texttt{src/nhom30\_thuc\_don\_nypl
     comp/.style={{Diamond[length=2.8mm, width=2mm]}-{Latex[length=2mm]}, thick, umldraw},
     dep/.style={dashed, -{Latex[length=2mm]}, thick, gray!75!black}
 ]
-% === Cot trai (x = -0.6): Tai du lieu & Ngoai le ===
-\node[cls] (BoTaiDuLieu) at (-0.6, 6.8) {
-    \textbf{BoTaiDuLieu}
-    \nodepart{second}
-    \texttt{- \_thu\_muc\_raw: Path}\\
-    \texttt{- \_url\_nguon: str}
-    \nodepart{third}
-    \texttt{+ cac\_tep\_thieu \{property\}}\\
-    \texttt{+ dam\_bao\_du\_lieu(): bool}
-};
-
-\node[exc] (LoiDuAn) at (-0.6, 3.0) {
+% === Cot trai (x = 0.0): Ngoai le ===
+\node[exc] (LoiDuAn) at (0.0, 3.0) {
     \textbf{LoiDuAnError (Exception)}
     \nodepart{second}
     \texttt{LoiCauHinhError, LoiNapDuLieuError,}\\
@@ -373,67 +366,61 @@ Toàn bộ chương trình đặt trong gói \texttt{src/nhom30\_thuc\_don\_nypl
 };
 
 % === Cac mui ten truc giao, khong chong cheo ===
-% Ke thua (T-junction doi xung)
 \draw[inh] (DanhMuc.north) -- ++(0, 0.55) -| (NguonDuLieu.south);
 \draw[inh] (MonTrenTrang.north) -- ++(0, 0.55) -| (NguonDuLieu.south);
 
-% Hop thanh / Chua (Composition)
 \draw[comp] ([xshift=-0.4cm]BoHopNhat.north) -- ++(0, 0.55) -| (DanhMuc.south);
 \draw[comp] ([xshift=0.4cm]BoHopNhat.north) -- ++(0, 0.55) -| (MonTrenTrang.south);
 \draw[comp] (BoVeBieuDo.north) -- (BoPhanTich.south);
 
-% Phu thuoc vao CauHinh (theo hanh lang doc trong x = 13.8 .. 15.2)
 \draw[dep] (BoLamSach.west) -- (CauHinh.east);
 \draw[dep] (BoPhanTich.west) -| ([xshift=0.55cm]CauHinh.south);
 \draw[dep] (BoVeBieuDo.west) -| (CauHinh.south);
 \draw[dep] (BoHopNhat.east) -| ([xshift=-0.55cm]CauHinh.south);
 
-% Phu thuoc phat sinh ngoai le LoiDuAnError
-\draw[dep] (BoTaiDuLieu.south) -- (LoiDuAn.north);
-\draw[dep] ([xshift=-1.4cm]NguonDuLieu.south) -- ++(0, -0.55) -| ([xshift=0.9cm]LoiDuAn.north);
+\draw[dep] (NguonDuLieu.west) -| (LoiDuAn.north);
 \draw[dep] (BoHopNhat.west) -| (LoiDuAn.south);
 
 % Chu giai UML gon o day
-\draw[inh] (3.2, -2.3) -- (4.3, -2.3) node[right, font=\scriptsize, text=black] {Kế thừa (\texttt{ABC})};
-\draw[comp] (7.6, -2.3) -- (8.8, -2.3) node[right, font=\scriptsize, text=black] {Hợp thành / Chứa};
-\draw[dep] (12.6, -2.3) -- (13.7, -2.3) node[right, font=\scriptsize, text=black] {Phụ thuộc / Phát sinh lỗi};
+\draw[inh] (3.5, -2.3) -- (4.6, -2.3) node[right, font=\scriptsize, text=black] {Kế thừa (\texttt{ABC})};
+\draw[comp] (7.9, -2.3) -- (9.1, -2.3) node[right, font=\scriptsize, text=black] {Hợp thành / Chứa};
+\draw[dep] (12.9, -2.3) -- (14.0, -2.3) node[right, font=\scriptsize, text=black] {Phụ thuộc / Phát sinh lỗi};
 \end{tikzpicture}
 }
-\caption{Sơ đồ lớp UML của gói \texttt{nhom30\_thuc\_don\_nypl} (9 lớp nghiệp vụ và 6 lớp ngoại lệ).}
+\caption{Sơ đồ lớp UML của gói \texttt{nhom30\_thuc\_don\_nypl}.}
 \label{fig:uml-diagram}
 \end{figure}
 
-\subsection{Trách nhiệm từng lớp và vận dụng nguyên lý OOP}
-Bảng~\ref{tab:class-list} liệt kê trách nhiệm một câu của toàn bộ 15 lớp, khớp 100\% với mục \texttt{Danh sach lop} trong \texttt{README.md} và mã nguồn thực tế.
+\subsection{Cấu trúc các lớp và thiết kế hướng đối tượng}
+Bảng~\ref{tab:class-list} liệt kê trách nhiệm của toàn bộ 14 lớp.
 
 \begin{table}[H]
 \centering
-\caption{Danh sách 15 lớp trong gói \texttt{src/nhom30\_thuc\_don\_nypl/}}
+\caption{Danh sách 14 lớp trong \texttt{src/nhom30\_thuc\_don\_nypl/}}
 \label{tab:class-list}
 \footnotesize
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline
 \rowcolor{tblhead}
-\textbf{Tên lớp} & \textbf{Tệp chứa} & \textbf{Trách nhiệm chính} \\
+\textbf{Tên lớp} & \textbf{File chứa} & \textbf{Trách nhiệm chính} \\
 \hline
 \texttt{CauHinh} & \texttt{cau\_hinh.py} & Đọc, kiểm tra hợp lệ và cung cấp đường dẫn tương đối, ngưỡng và \texttt{seed} từ YAML. \\ \hline
 \texttt{NguonDuLieu} & \texttt{lop\_co\_so.py} & Lớp trừu tượng (\texttt{ABC}) định nghĩa giao diện \texttt{doc()} và kiểm tra bảng rỗng, thiếu cột. \\ \hline
-\texttt{BoTaiDuLieu} & \texttt{tai\_du\_lieu.py} & Tự động tải và giải nén dữ liệu NYPL vào \texttt{data/raw/} nếu thiếu tệp trong bộ đệm. \\ \hline
 \texttt{NguonCsvDanhMuc} & \texttt{nap.py} & Kế thừa \texttt{NguonDuLieu}, đọc bảng danh mục, kiểm tra khóa chính duy nhất và đổi tên cột. \\ \hline
 \texttt{NguonCsvMonTrenTrang} & \texttt{nap.py} & Kế thừa \texttt{NguonDuLieu}, đọc \texttt{MenuItem}, kiểm tra khóa tham chiếu và giữ nguyên cột giá. \\ \hline
 \texttt{BoHopNhat} & \texttt{nap.py} & Chứa 4 đối tượng \texttt{NguonDuLieu}, ghép tuần tự và đếm số dòng không khớp ở từng bước. \\ \hline
 \texttt{BoLamSach} & \texttt{lam\_sach.py} & Làm sạch bất biến trên bản sao bảng hợp nhất theo quy tắc của \texttt{cau\_hinh.yaml}. \\ \hline
-\texttt{BoPhanTich} & \texttt{phan\_tich.py} & Lọc tập USD 1880--1980, tổng hợp thống kê NumPy/pandas và trả lời câu hỏi phân tích. \\ \hline
+\texttt{BoPhanTich} & \texttt{phan\_tich.py} & Lọc tập Dollars 1880--1980, tổng hợp thống kê NumPy/pandas và trả lời câu hỏi phân tích. \\ \hline
 \texttt{BoVeBieuDo} & \texttt{bieu\_do.py} & Chứa \texttt{BoPhanTich} và \texttt{CauHinh} để dựng và xuất 5 biểu đồ PNG ($\ge 150$~dpi). \\ \hline
 \texttt{LoiDuAnError} (+5 lớp con) & \texttt{lop\_co\_so.py} & Cây ngoại lệ tự định nghĩa kế thừa \texttt{Exception} (\texttt{LoiCauHinhError}, \texttt{LoiNapDuLieuError}, \texttt{BangRongError}, \texttt{ThieuCotError}, \texttt{CotToanThieuError}), lưu ngữ cảnh tệp và cột. \\ \hline
 \end{tabularx}
 \end{table}
 
-\textbf{Lý do vận dụng các cơ chế OOP (Mục 5.1)}:
+\textbf{Lý do sử dụng OOP}:
 \begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
     \item \textbf{Kế thừa và đa hình}: \texttt{NguonCsvDanhMuc} và \texttt{NguonCsvMonTrenTrang} đều cài đè \texttt{doc()} từ lớp trừu tượng \texttt{NguonDuLieu(ABC)} vì bảng danh mục bắt buộc kiểm tra khóa chính duy nhất và ánh xạ tên, trong khi \texttt{MenuItem} cho phép thiếu \texttt{dish\_id} từng dòng và giữ nguyên cột giá.
-    \item \textbf{Quan hệ chứa (Composition)}: \texttt{BoHopNhat} nhận 4 đối tượng \texttt{NguonDuLieu} qua \texttt{\_\_init\_\_}; \texttt{BoVeBieuDo} nhận \texttt{BoPhanTich} và \texttt{CauHinh}; \texttt{BoLamSach} và \texttt{BoPhanTich} nhận \texttt{CauHinh}. Nhờ tách lớp và truyền phụ thuộc, từng khâu thay thế độc lập bằng dữ liệu mẫu khi kiểm thử.
-    \item \textbf{Phương thức đặc biệt, thuộc tính và phương thức tĩnh/lớp}: Cài đè \texttt{\_\_repr\_\_}, \texttt{\_\_eq\_\_} (\texttt{CauHinh}, \texttt{NguonDuLieu}) và \texttt{\_\_len\_\_} (\texttt{BoHopNhat}, \texttt{BoPhanTich}); dùng \texttt{@property} (\texttt{CauHinh.seed}, \texttt{BoVeBieuDo.dpi}, \texttt{BoTaiDuLieu.cac\_tep\_thieu}), \texttt{@classmethod} (\texttt{CauHinh.tu\_tep}, \texttt{BoHopNhat.\allowbreak tu\_thu\_muc}) và \texttt{@staticmethod} (\texttt{BoPhanTich.\allowbreak tinh\_thong\_ke\_\allowbreak vector}, \texttt{NguonDuLieu.\allowbreak kiem\_tra\_cot\_\allowbreak toan\_thieu}).
+    \item \textbf{Quan hệ chứa}: \texttt{BoHopNhat} nhận 4 đối tượng \texttt{NguonDuLieu} qua \texttt{\_\_init\_\_}; \texttt{BoVeBieuDo} nhận \texttt{BoPhanTich} và \texttt{CauHinh}; \texttt{BoLamSach} và \texttt{BoPhanTich} nhận \texttt{CauHinh}.
+    \item \textbf{Phương thức đặc biệt, thuộc tính}: Cài đè \texttt{\_\_repr\_\_}, \texttt{\_\_eq\_\_} (\texttt{CauHinh}, \texttt{NguonDuLieu}) và \texttt{\_\_len\_\_} (\texttt{BoHopNhat}, \texttt{BoPhanTich}); dùng \texttt{@property} (\texttt{CauHinh.seed}, \texttt{BoVeBieuDo.dpi}), \texttt{@classmethod} (\texttt{CauHinh.tu\_tep}, \texttt{BoHopNhat.\allowbreak tu\_thu\_muc}) và \texttt{@staticmethod} (\texttt{BoPhanTich.\allowbreak tinh\_thong\_ke\_\allowbreak vector}, \texttt{NguonDuLieu.\allowbreak kiem\_tra\_cot\_\allowbreak toan\_thieu}).
 \end{itemize}
 
 % ================================================================
@@ -442,11 +429,11 @@ Bảng~\ref{tab:class-list} liệt kê trách nhiệm một câu của toàn b�
 \section{Tiền xử lý và hợp nhất đa nguồn}
 
 \subsection{Hợp nhất 4 nguồn dữ liệu bằng khóa có tên}
-Khâu nạp trong \texttt{BoHopNhat.hop\_nhat()} lấy \texttt{MenuItem} (\texttt{1.334.792} dòng) làm bảng gốc bên trái và thực hiện 3 phép nối tuần tự bằng \texttt{pd.merge(..., how="left", indicator=True, validate="many\_\allowbreak to\_one")}:
+\texttt{BoHopNhat.hop\_nhat()} lấy \texttt{MenuItem} (\texttt{1.334.792} dòng) làm bảng gốc bên trái và thực hiện 3 phép nối tuần tự bằng \texttt{pd.merge(..., how="left", indicator=True, validate="many\_\allowbreak to\_one")}:
 \begin{enumerate}[leftmargin=0.65cm, itemsep=1.5pt]
     \item \texttt{MenuItem} $\bowtie$ \texttt{MenuPage} theo khóa \texttt{menu\_page\_id}: khớp 100\% (\texttt{0} dòng không khớp khóa).
-    \item Ghép thêm \texttt{Menu} theo khóa \texttt{menu\_id}: phát hiện \textbf{5.373} dòng không khớp \texttt{Menu} (vẫn giữ lại khi \texttt{kieu\_ghep = "left"} và ghi vào \texttt{ket\_qua/nhat\_ky.log}).
-    \item Ghép thêm \texttt{Dish} theo khóa \texttt{dish\_id}: phát hiện \textbf{244} dòng không khớp \texttt{Dish} (gồm 241 dòng thiếu \texttt{dish\_id} và 3 khóa mồ côi).
+    \item (\texttt{MenuItem} $\bowtie$ \texttt{MenuPage}) $\bowtie$ \texttt{Menu} theo khóa \texttt{menu\_id}: phát hiện \textbf{5.373} dòng không khớp \texttt{Menu} (vẫn giữ lại khi \texttt{kieu\_ghep = "left"} và ghi vào \texttt{ket\_qua/nhat\_ky.log}).
+    \item (\texttt{MenuItem} $\bowtie$ \texttt{MenuPage} $\bowtie$ \texttt{Menu}) $\bowtie$ \texttt{Dish} theo khóa \texttt{dish\_id}: phát hiện \textbf{244} dòng không khớp \texttt{Dish} (gồm 241 dòng thiếu \texttt{dish\_id} và 3 khóa mồ côi).
 \end{enumerate}
 Nhờ kiểm tra \texttt{validate="many\_to\_one"}, bảng trung gian \texttt{data/interim/nypl\_hop\_nhat.csv} giữ nguyên đúng \textbf{1.334.792 dòng và 19 cột}, tuyệt đối không xảy ra nhân bản dòng do trùng khóa phải.
 
@@ -455,9 +442,9 @@ Lớp \texttt{BoLamSach} sao chép sâu bảng đầu vào (\texttt{deep=True}) 
 \begin{enumerate}[leftmargin=0.65cm, itemsep=1.5pt]
     \item \textbf{Bước 1 -- Chuẩn hóa chuỗi \& giá trị thiếu}: Cắt khoảng trắng thừa và đưa mọi chuỗi giữ chỗ (\texttt{""}, \texttt{N/A}, \texttt{NULL}, \texttt{Unknown}, \texttt{-}) về \texttt{NaN}, không điền bù bịa số liệu.
     \item \textbf{Bước 2 -- Ép kiểu và kiểm tra miền}: Ép các cột ID, số đếm và năm về \texttt{Int64}; ép \texttt{price}, \texttt{high\_price} về \texttt{float64}; ép \texttt{menu\_date} theo chuẩn ISO8601; đưa các giá trị sai kiểu hoặc ngoài miền năm hợp lệ \texttt{[1800, 2026]} (như năm \texttt{0}, \texttt{2928}) và giá âm về \texttt{NaN}.
-    \item \textbf{Bước 3 -- Đổi chỗ cặp đảo ngược}: Phát hiện và đổi chỗ khi \texttt{first\_appeared > last\_appeared} hoặc \texttt{price > high\_price}.
-    \item \textbf{Bước 4 -- Chuẩn hóa danh mục}: Cắt ký tự thừa \texttt{[]();,}, gộp biến thể hoa/thường về dạng phổ biến nhất, ánh xạ \texttt{currency} (\texttt{usd}, \texttt{dollar} $\rightarrow$ \texttt{Dollars}) và \texttt{venue} (\texttt{CMMERCIAL}, \texttt{COMM.} $\rightarrow$ \texttt{COMMERCIAL}; \texttt{NAVAL}, \texttt{NAV; (?} $\rightarrow$ \texttt{NAV}) theo \texttt{cau\_hinh.yaml}; chỉ đổi ký hiệu \texttt{s}/\texttt{S}/\texttt{usd} thành \texttt{\$} khi \texttt{currency} là \texttt{Dollars} hoặc chưa biết.
-    \item \textbf{Bước 5 -- Khử bản ghi trùng}: Loại bỏ các dòng trùng cặp khóa \texttt{(menu\_page\_id, dish\_id)} từ lần xuất hiện thứ hai (chỉ áp dụng khi cả hai khóa đều khác rỗng).
+    \item \textbf{Bước 3 -- Đổi chỗ giá trị bị đảo ngược}: Phát hiện và đổi chỗ khi \texttt{first\_appeared > last\_appeared} hoặc \texttt{price > high\_price}.
+    \item \textbf{Bước 4 -- Chuẩn hóa danh mục}: Cắt ký tự thừa \texttt{[]();,}, gộp biến thể hoa/thường về dạng phổ biến nhất, ánh xạ \texttt{currency} (\texttt{usd}, \texttt{dollar} $\rightarrow$ \texttt{Dollars}) và \texttt{venue} (\texttt{CMMERCIAL}, \texttt{COMM.} $\rightarrow$ \texttt{COMMERCIAL}; \texttt{NAVAL}, \texttt{NAV; (?} $\rightarrow$ \texttt{NAV}; đóng ngoặc khuyết cho \texttt{OTHER (PRIVATE CLUB)}, \texttt{OTHER (SOC)}) theo \texttt{cau\_hinh.yaml}; chỉ đổi ký hiệu \texttt{s}/\texttt{S}/\texttt{usd} thành \texttt{\$} khi \texttt{currency} là \texttt{Dollars} hoặc chưa biết.
+    \item \textbf{Bước 5 -- Bỏ ghi trùng}: Loại bỏ các dòng trùng cặp khóa \texttt{(menu\_page\_id, dish\_id)} từ lần xuất hiện thứ hai (chỉ áp dụng khi cả hai khóa đều khác rỗng).
 \end{enumerate}
 
 Bảng~\ref{tab:clean-diff} trình bày số liệu đối chiếu chính xác trước và sau khi làm sạch (đồng bộ với \texttt{ket\_qua/tom\_tat.json} và \texttt{ket\_qua/nhat\_ky.log}).
@@ -467,107 +454,118 @@ Bảng~\ref{tab:clean-diff} trình bày số liệu đối chiếu chính xác t
 \caption{Đối chiếu số liệu 4 nhóm khuyết tật trước và sau khi chạy \texttt{BoLamSach}}
 \label{tab:clean-diff}
 \footnotesize
-\begin{tabularx}{\textwidth}{|l|r|r|r|X|}
+\begin{tabular}{|l|c|c|c|}
 \hline
 \rowcolor{tblhead}
-\textbf{Chỉ tiêu kiểm tra} & \textbf{Trước xử lý} & \textbf{Sau xử lý} & \textbf{Chênh lệch} & \textbf{Giải thích} \\
+\textbf{Chỉ tiêu kiểm tra} & \textbf{Trước xử lý} & \textbf{Sau xử lý} & \textbf{Chênh lệch} \\
 \hline
-Tổng số dòng dữ liệu & 1.334.792 & 1.314.706 & -20.086 & Loại đúng 20.086 dòng trùng khóa hợp lệ \\ \hline
-Giá trị thiếu (ô) & 5.280.690 & 5.397.779 & +117.089 & Tăng do các ô sai kiểu / ngoài miền được đưa về \texttt{NaN} an toàn \\ \hline
-Bản ghi trùng (dòng) & 20.086 & 0 & -20.086 & Giữ dòng đầu tiên, không loại dòng có \texttt{dish\_id} trống \\ \hline
-Sai kiểu / ngoài miền / đảo cặp (ô) & 208.620 & 0 & -208.620 & Đã ép kiểu, đổi chỗ cặp đảo hoặc đưa về \texttt{NaN} \\ \hline
-Giá trị phân biệt ở danh mục & 427.433 & 395.138 & -32.295 & Đã gộp 32.295 biến thể chính tả, hoa/thường và dấu câu \\ \hline
-\end{tabularx}
+Tổng số dòng dữ liệu & 1.334.792 & 1.314.706 & -20.086 \\ \hline
+Giá trị thiếu (ô) & 5.280.690 & 5.395.380 & +114.690 \\ \hline
+Bản ghi trùng (dòng) & 20.086 & 0 & -20.086 \\ \hline
+Sai kiểu / ngoài miền / đảo cặp (ô) & 208.620 & 0 & -208.620 \\ \hline
+Danh mục chưa chuẩn hóa (ô) & 361.508 & 0 & -361.508 \\ \hline
+\end{tabular}
 \end{table}
 
 % ================================================================
 %               PHẦN 5: KẾT QUẢ PHÂN TÍCH VÀ BIỆN LUẬN
 % ================================================================
-\section{Kết quả phân tích và biện luận}
+\section{Kết quả phân tích và nhận xét}
 
-Từ \texttt{1.314.706} dòng sạch, \texttt{BoPhanTich} trích lọc được \textbf{750.691 dòng USD hợp lệ} giai đoạn 1880--1980 (và \textbf{187.408 dòng} có nhãn \texttt{venue}). Sau đây là kết quả phân tích và biện luận chi tiết cho cả hai vế của câu hỏi qua 5 biểu đồ xuất từ hệ thống.
+Từ \texttt{1.314.706} dòng sạch, \texttt{BoPhanTich} xử lý và có được \textbf{752.405 dòng Dollars hợp lệ} giai đoạn 1880--1980 (trong đó \textbf{187.578 dòng} có nhãn \texttt{venue}). Dưới đây là phân tích chi tiết qua 5 biểu đồ và bảng tổng hợp câu trả lời.
 
-\subsection{Vế 1: Biến động giá trung vị theo thập kỷ và cơ cấu Top 10 món}
+\subsection{Biến động giá trung vị theo thập kỷ}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../ket_qua/hinh/h1_gia_trung_vi_theo_thap_ky.png}
-\caption{Biến động giá trung vị (kèm khoảng tứ phân vị $Q_{25}$--$Q_{75}$) của Top 10 món ăn phổ biến theo thập kỷ (USD).}
+\includegraphics[width=0.77\textwidth]{../ket_qua/hinh/h1_gia_trung_vi_theo_thap_ky.png}
+\caption{Biến động giá trung vị (kèm khoảng tứ phân vị $Q_{25}$--$Q_{75}$) của Top 10 món ăn phổ biến theo thập kỷ (Dollars).}
 \label{fig:h1}
 \end{figure}
 
-Trên rổ 10 món phổ biến nhất (món dẫn đầu là \texttt{Celery} với $n = 1.908$), giá trung vị tăng \textbf{7,40 lần} từ \textbf{0,25~USD} (\texttt{1880s}) lên đỉnh \textbf{1,85~USD} (\texttt{1980s}). Quỹ đạo thời gian cho thấy ba nhịp kinh tế -- lịch sử rõ rệt:
+Có 10 món phổ biến nhất (dẫn đầu là \texttt{Celery} với $n = 1.913$), giá trung vị tăng \textbf{7,40 lần} từ \textbf{0,25~USD} (\texttt{1880s}) lên đỉnh \textbf{1,85~USD} (\texttt{1980s}). Ở đây cho thấy ba nhịp kinh tế -- lịch sử rõ rệt:
 \begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
     \item \textbf{1880s--1900s (đi ngang ở 0,25~USD, $Q_{25}$--$Q_{75}$ hẹp)}: Kinh tế Mỹ duy trì bản vị vàng ổn định, lạm phát thấp; phần lớn thực đơn thu thập thời kỳ này thuộc quán bình dân (\texttt{COMMERCIAL}) nên mặt bằng giá đồng đều.
-    \item \textbf{1910s--1940s (nhích lên 0,30--0,45~USD rồi chững lại 0,40~USD ở 1940s)}: Tác động Thế chiến I đẩy giá lên trong \texttt{1910s--1920s}. Thập niên \texttt{1930s} (Đại suy thoái) không giảm mà nhích lên \textbf{0,45~USD} ($Q_{75} = 1{,}35$~USD) chủ yếu do cơ cấu mẫu ghi nhận thêm phân khúc giá cao như \texttt{HOTEL,RESTAURANT} (\textbf{2,25~USD}). Sang \texttt{1940s}, chính sách \textit{kiểm soát giá thời chiến (OPA)} trong Thế chiến II và thực đơn đường sắt giá rẻ (\texttt{RAILROAD} 0,25~USD) kìm mặt bằng trung vị về \textbf{0,40~USD}.
-    \item \textbf{1950s--1980s (tăng vọt 0,75 $\rightarrow$ 1,85~USD, phân hóa rất rộng)}: Gỡ bỏ kiểm soát giá hậu chiến và lạm phát tích lũy qua các thập niên (đặc biệt khủng hoảng dầu mỏ thập kỷ 1970) đẩy giá danh nghĩa tăng mạnh, đồng thời dải $Q_{25}$--$Q_{75}$ nới rộng rõ rệt. Lưu ý thập kỷ \texttt{1970s} ($n=15$) và \texttt{1980s} ($n=7$) có cỡ mẫu mỏng và nghiêng về nhóm nhà hàng/khách sạn cao cấp.
+    \item \textbf{1910s--1940s (nhích lên 0,30--0,40~USD rồi giảm nhẹ 0,35~USD ở 1940s)}: Tác động Thế chiến I đẩy giá lên trong \texttt{1910s--1920s}. Thập niên \texttt{1930s} (Đại suy thoái) không giảm mà nhích lên \textbf{0,40~USD} ($Q_{75} = 1{,}30$~USD) chủ yếu do cơ cấu mẫu ghi nhận thêm phân khúc giá cao như \texttt{HOTEL,RESTAURANT}. Sang \texttt{1940s}, chính sách \textit{kiểm soát giá thời chiến (OPA)} trong Thế chiến II và thực đơn đường sắt giá rẻ (\texttt{RAILROAD}) kéo trung vị về \textbf{0,35~USD}.
+    \item \textbf{1950s--1980s (tăng vọt 0,70 $\rightarrow$ 1,85~USD, phân hóa rất rộng)}: Gỡ bỏ kiểm soát giá hậu chiến và lạm phát tích lũy qua các thập niên (đặc biệt khủng hoảng dầu mỏ thập kỷ 1970) đẩy giá tăng mạnh, đồng thời dải $Q_{25}$--$Q_{75}$ nới rộng rõ rệt.
 \end{itemize}
 \textbf{Kết luận rút ra từ Hình~\ref{fig:h1}}: \textit{Mặt bằng giá danh nghĩa các món ăn phổ biến tăng tốc mạnh từ sau Thế chiến II và phân hóa ngày càng rộng giữa các phân khúc, phản ánh đồng thời lạm phát dài hạn và sự dịch chuyển cơ cấu mẫu sang nhà hàng -- khách sạn ở các thập kỷ cuối.}
 
+\subsection{Mặt bằng giá Top 10 món phổ biến}
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../ket_qua/hinh/h3_top_mon_pho_bien.png}
-\caption{Giá trung vị của 10 món ăn phổ biến nhất giai đoạn 1880--1980 (USD).}
+\includegraphics[width=0.77\textwidth]{../ket_qua/hinh/h3_top_mon_pho_bien.png}
+\caption{Giá trung vị của 10 món ăn phổ biến nhất giai đoạn 1880--1980 (Dollars).}
 \label{fig:h3}
 \end{figure}
 
-Hình~\ref{fig:h3} (bảng số liệu đầy đủ ở Bảng~\ref{tab:b3}) kiểm chứng tính hợp lý của rổ món trong Hình~\ref{fig:h1}: nhóm món khai vị/tráng miệng phổ thông (\texttt{Stewed prunes} 0,15~USD; \texttt{Stewed tomatoes} 0,20~USD; \texttt{Olives}, \texttt{Lima beans}, \texttt{GREEN PEAS}, \texttt{Vanilla ice cream} đều 0,25~USD; \texttt{Celery}, \texttt{Lettuce Salad} 0,30~USD) luôn giữ mặt bằng thấp, còn hai món chính đạm cao cấp (\texttt{Chicken salad} 0,75~USD; \texttt{Lobster salad} 0,90~USD) đắt gấp 4,5--6,0 lần.
+Hình~\ref{fig:h3} (bảng đầy đủ ở Bảng~\ref{tab:b3}) mô tả thành phần và mặt bằng giá tổng hợp suốt giai đoạn 1880--1980 của đúng 10 món ăn phổ biến nhất ($n = 1.175$ đến $1.913$) dùng để dựng Hình~\ref{fig:h1}: nhóm món khai vị/rau/tráng miệng phổ thông (\texttt{Stewed prunes} 0,15~USD; \texttt{Olives}, \texttt{Lima beans}, \texttt{GREEN PEAS}, \texttt{Vanilla ice cream}, \texttt{Chocolate Ice Cream} đều 0,25~USD; \texttt{Celery}, \texttt{Lettuce Salad} 0,30~USD) giữ mặt bằng giá thấp, còn hai món chính giàu đạm (\texttt{Chicken salad} 0,75~USD; \texttt{Lobster salad} 0,90~USD) cao gấp 3--6 lần.
 
-\textbf{Kết luận rút ra từ Hình~\ref{fig:h3}}: \textit{Việc cố định Top 10 món quen thuộc xuất hiện xuyên suốt thế kỷ giúp loại trừ nhiễu đổi thực đơn, chứng minh xu hướng tăng ở Hình~\ref{fig:h1} phản ánh biến động mặt bằng giá theo thời gian chứ không phải do thay đổi loại món ăn.}
+\textbf{Kết luận rút ra từ Hình~\ref{fig:h3}}: \textit{Top 10 món phổ biến dùng cho Hình~\ref{fig:h1} phân tầng rõ theo giá trị món ăn (0,15--0,30~USD ở nhóm món phụ/tráng miệng so với 0,75--0,90~USD ở món chính), giúp giải thích sự tồn tại của dải phân tán $Q_{25}$--$Q_{75}$ giữa hai nhóm món.}
 
-\subsection{Vế 2: Chênh lệch giá giữa các loại địa điểm (venue)}
+\subsection{Chênh lệch giá giữa các loại địa điểm}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../ket_qua/hinh/h2_gia_theo_venue.png}
-\caption{So sánh giá trung vị tại các loại địa điểm tiêu biểu và hai cực (USD, nhóm từ 30 quan sát trở lên).}
+\includegraphics[width=0.77\textwidth]{../ket_qua/hinh/h2_gia_theo_venue.png}
+\caption{So sánh giá trung vị tại các loại địa điểm tiêu biểu (Dollars, nhóm từ 30 quan sát trở lên).}
 \label{fig:h2}
 \end{figure}
 
-Xét trên \texttt{187.408} dòng có nhãn \texttt{venue} và lọc các nhóm có từ 30 quan sát trở lên (21 nhóm, Bảng~\ref{tab:b2}), Hình~\ref{fig:h2} chỉ rõ sự phân tầng theo hai cấp độ:
+Xét trên \texttt{187.578} dòng có nhãn \texttt{venue} và lọc các nhóm có $n \ge 30$ (21 nhóm, Bảng~\ref{tab:b2}), Hình~\ref{fig:h2} chỉ rõ sự phân tầng theo hai cấp độ:
 \begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
-    \item \textbf{Biên độ hai cực toàn bảng}: Cao nhất là \texttt{RELIG} (\textbf{2,50~USD}, $n=59$ --- thực chất gắn với các buổi tiệc/lễ kỷ niệm trang trọng của tổ chức tôn giáo) và thấp nhất là \texttt{MIL} (\textbf{0,12~USD}, $n=75$ --- căng tin quân đội, tương đương \texttt{AA} 0,12~USD), tạo mức chênh lệch tối đa \textbf{20,83 lần}.
-    \item \textbf{Giữa các phân khúc dịch vụ cỡ mẫu lớn}: Nhóm dịch vụ lưu trú -- nhà hàng cao cấp gồm \texttt{HOTEL,RESTAURANT} (\textbf{1,10~USD}, $n=3.602$), \texttt{HOTEL} (\textbf{1,05~USD}, $n=1.959$) và \texttt{RESTAURANT} (\textbf{0,90~USD}, $n=6.636$) có giá trung vị cao gấp \textbf{3,0 đến 6,11 lần} nhóm thương mại bình dân và vận tải gồm \texttt{COMMERCIAL} (\textbf{0,30~USD}, $n=158.516$), \texttt{RAILROAD} (\textbf{0,30~USD}, $n=6.500$) và \texttt{STEAMSHIP} (\textbf{0,18~USD}, $n=634$).
+    \item \textbf{Mức chênh lệch cực đại toàn bảng}: Cao nhất là \texttt{RELIG} (\textbf{2,50~USD}, gắn với các buổi tiệc/lễ kỷ niệm trang trọng của tổ chức tôn giáo) và thấp nhất là nhóm \texttt{AA | MIL} (\textbf{0,12~USD}, $n=75$ mỗi nhóm), tạo mức chênh lệch tối đa \textbf{20,83 lần}.
+    \item \textbf{Giữa các phân khúc dịch vụ cỡ mẫu lớn}: Nhóm dịch vụ lưu trú -- nhà hàng cao cấp gồm \texttt{HOTEL,RESTAURANT} (\textbf{1,10~USD}, $n=3.604$), \texttt{HOTEL} (\textbf{1,05~USD}, $n=1.962$) và \texttt{RESTAURANT} (\textbf{0,90~USD}, $n=6.668$) có giá trung vị cao gấp \textbf{3,0 đến 6,11 lần} nhóm thương mại bình dân và vận tải gồm \texttt{COMMERCIAL} (\textbf{0,30~USD}, $n=158.564$), \texttt{RAILROAD} (\textbf{0,30~USD}, $n=6.583$) và \texttt{STEAMSHIP} (\textbf{0,18~USD}, $n=634$).
 \end{itemize}
 \textbf{Kết luận rút ra từ Hình~\ref{fig:h2}}: \textit{Loại hình địa điểm là nhân tố phân tầng giá mạnh nhất: cùng thực đơn USD, nhóm khách sạn -- nhà hàng định giá gấp 3--6 lần nhóm thương mại đại trà và vận tải công cộng, phản ánh chi phí phục vụ bàn, không gian và phân khúc khách hàng.}
 
+\subsection{Quỹ đạo giá theo thập kỷ tại các địa điểm chính}
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../ket_qua/hinh/h4_gia_theo_thap_ky_tung_venue.png}
-\caption{Quỹ đạo giá trung vị theo thập kỷ tại các loại địa điểm chính (USD).}
+\includegraphics[width=0.73\textwidth]{../ket_qua/hinh/h4_gia_theo_thap_ky_tung_venue.png}
+\caption{Quỹ đạo giá trung vị theo thập kỷ tại các loại địa điểm chính (Dollars).}
 \label{fig:h4}
 \end{figure}
 
-Hình~\ref{fig:h4} kết hợp đồng thời cả hai chiều thời gian và địa điểm: nhóm \texttt{HOTEL,RESTAURANT} và \texttt{RESTAURANT} luôn nằm ở tầng giá cao qua mọi thập kỷ có dữ liệu (như \texttt{1930s--1940s}: $2{,}25$--$4{,}50$~USD; \texttt{1980s}: $5{,}65$~USD vs $2{,}25$~USD), trong khi \texttt{COMMERCIAL} (\texttt{1880s--1900s}: $0{,}30$--$0{,}40$~USD) và \texttt{RAILROAD} (\texttt{1910s--1940s}: $0{,}15$--$0{,}35$~USD) giữ mặt bằng thấp. Các đoạn đứt quãng trên biểu đồ phản ánh đúng thực tế bộ sưu tập NYPL lưu trữ từng nhóm \texttt{venue} tập trung ở những giai đoạn lịch sử nhất định.
+Hình~\ref{fig:h4} cho thấy nhóm \texttt{HOTEL,RESTAURANT} và \texttt{RESTAURANT} luôn nằm ở tầng giá cao qua mọi thập kỷ có dữ liệu, trong khi \texttt{COMMERCIAL} (\texttt{1880s--1900s}) và \texttt{RAILROAD} (\texttt{1910s--1940s}) giữ mặt bằng thấp. Các đoạn đứt quãng phản ánh thực tế dataset NYPL lưu trữ từng nhóm \texttt{venue} tập trung ở những giai đoạn lịch sử nhất định.
 
 \textbf{Kết luận rút ra từ Hình~\ref{fig:h4}}: \textit{Chênh lệch giá theo địa điểm duy trì bền vững ngay trong từng thập kỷ riêng lẻ, chứng tỏ khoảng cách giá giữa khách sạn/nhà hàng và quán bình dân không phải là ảo ảnh do khác biệt năm phát hành.}
 
+\subsection{Phân bố giá và độ lệch phân phối theo địa điểm}
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\textwidth]{../ket_qua/hinh/h5_phan_bo_gia_theo_venue.png}
-\caption{Biểu đồ hộp phân bố giá món ăn theo 8 loại địa điểm có số lượng quan sát lớn nhất (USD).}
+\includegraphics[width=0.73\textwidth]{../ket_qua/hinh/h5_phan_bo_gia_theo_venue.png}
+\caption{Biểu đồ hộp phân bố giá món ăn theo 8 loại địa điểm có số lượng quan sát lớn nhất (Dollars).}
 \label{fig:h5}
 \end{figure}
 
-\textbf{Kết luận rút ra từ Hình~\ref{fig:h5}}: \textit{Toàn bộ dải tứ phân vị ($Q_{25}$--$Q_{75}$) của \texttt{HOTEL,RESTAURANT}, \texttt{HOTEL} và \texttt{RESTAURANT} đều dịch hẳn sang bên phải so với \texttt{COMMERCIAL}, \texttt{RAILROAD} và \texttt{NAV}, đồng thời phân phối giá lệch phải rõ rệt --- khẳng định chênh lệch địa điểm mang tính hệ thống trên toàn phân phối và xác thực lựa chọn trung vị thay cho trung bình cộng.}
+Hình~\ref{fig:h5} (số liệu chi tiết ở Bảng~\ref{tab:b2}) cho thấy dải 50\% dữ liệu trung tâm ($Q_{25}$--$Q_{75}$) của nhóm bình dân đều nằm sát phía trái (\texttt{COMMERCIAL}: \textbf{0,20--0,50~USD}; \texttt{RAILROAD}: \textbf{0,20--0,45~USD}; \texttt{NAV}: \textbf{0,12--0,60~USD}). Ngược lại, hộp của nhóm khách sạn -- nhà hàng dịch hẳn sang phải (\texttt{HOTEL,RESTAURANT}: \textbf{0,80--2,90~USD}; \texttt{HOTEL}: \textbf{0,85--1,55~USD}; \texttt{RESTAURANT}: \textbf{0,50--2,25~USD}), thậm chí ngưỡng giá thấp $Q_{25}$ của \texttt{HOTEL} (0,85~USD) và \texttt{HOTEL,RESTAURANT} (0,80~USD) đã vượt qua cả ngưỡng $Q_{75}$ của \texttt{COMMERCIAL} và \texttt{RAILROAD}. 
+
+\textbf{Kết luận rút ra từ Hình~\ref{fig:h5}}: \textit{Toàn bộ dải tứ phân vị ($Q_{25}$--$Q_{75}$) của \texttt{HOTEL,RESTAURANT}, \texttt{HOTEL} và \texttt{RESTAURANT} đều dịch hẳn sang bên phải so với \texttt{COMMERCIAL}, \texttt{RAILROAD} và \texttt{NAV}, đồng thời phân phối giá lệch phải rõ rệt --- khẳng định chênh lệch địa điểm mang tính hệ thống trên toàn phân phối.}
+
+\subsection{Tổng hợp kết quả trả lời câu hỏi phân tích}
 
 \begin{table}[H]
 \centering
-\caption{Bảng tổng hợp kết quả định lượng trả lời hai vế câu hỏi phân tích}
+\caption{Tổng hợp câu trả lời cho hai vế câu hỏi phân tích}
 \label{tab:summary-answers}
 \footnotesize
-\begin{tabularx}{\textwidth}{|l|l|X|}
+\begin{tabularx}{\textwidth}{|p{4.3cm}|X|c|}
 \hline
 \rowcolor{tblhead}
-\textbf{Vế câu hỏi} & \textbf{Chỉ số / Kết quả chính} & \textbf{Giá trị trích từ \texttt{ket\_qua/tom\_tat.json}} \\
+\textbf{Vế câu hỏi phân tích} & \textbf{Câu trả lời} & \textbf{Minh chứng} \\
 \hline
-Phạm vi lọc & Số dòng USD (1880--1980) & \textbf{750.691} dòng USD hợp lệ (từ 1.314.706 dòng sạch; 187.408 dòng có \texttt{venue}) \\ \hline
-Vế 1 (Thời gian) & Giá trung vị thập kỷ đầu $\rightarrow$ cuối & \textbf{0,25 USD} (\texttt{1880s}) $\rightarrow$ \textbf{1,85 USD} (\texttt{1980s}, cũng là đỉnh) $\Rightarrow$ tăng \textbf{7,40 lần} \\ \hline
-Vế 1 (Cơ cấu món) & Top 10 món phổ biến nhất & Dẫn đầu là \texttt{Celery} ($n = 1.908$, trung vị 0,30~USD); cao nhất là \texttt{Lobster salad} (0,90~USD) \\ \hline
-Vế 2 (Địa điểm) & Chênh lệch cực đại & \texttt{RELIG} (\textbf{2,50 USD}) vs \texttt{MIL} (\textbf{0,12 USD}) $\Rightarrow$ gấp \textbf{20,83 lần} \\ \hline
-Vế 2 (Nhóm lớn) & Khách sạn/Nhà hàng vs Bình dân & \texttt{HOTEL,RESTAURANT} (1,10~USD) / \texttt{RESTAURANT} (0,90~USD) gấp \textbf{3,0--6,11 lần} \texttt{COMMERCIAL} (0,30~USD) / \texttt{STEAMSHIP} (0,18~USD) \\ \hline
+\textbf{Vế 1:} Giá biến động theo thập kỷ như thế nào? & Tăng \textbf{7,40 lần} (\texttt{1880s--1980s}) theo 3 nhịp: đi ngang thời bản vị vàng (trước \texttt{1910s}), điều chỉnh do chiến tranh và kiểm soát giá (\texttt{1910s--1940s}), rồi tăng tốc mạnh sau \texttt{1945} cùng sự phân hóa rộng giữa món phụ và món chính. & Hình~\ref{fig:h1}, \ref{fig:h3} \\ \hline
+\textbf{Vế 2:} Chênh lệch bao nhiêu lần giữa các loại địa điểm? & Cực đại \textbf{20,83 lần}; giữa các nhóm cỡ mẫu lớn gấp \textbf{3,0--6,11 lần} (khách sạn/nhà hàng so với bình dân và vận tải), duy trì bền vững qua từng thập kỷ riêng lẻ và trên toàn phân phối $Q_{25}$--$Q_{75}$. & Hình~\ref{fig:h2}, \ref{fig:h4}, \ref{fig:h5} \\ \hline
 \end{tabularx}
 \end{table}
+
+\begin{tcolorbox}[colback=tblhead!40, colframe=umldraw, boxrule=0.5pt, arc=2pt, left=8pt, right=8pt, top=4pt, bottom=4pt]
+\textbf{Kết luận chung}: Trong các thực đơn \texttt{Dollars} giai đoạn 1880--1980, thời gian (đặc biệt lạm phát hậu Thế chiến II) quyết định xu hướng tăng giá dài hạn (\textbf{7,40 lần}), còn loại hình địa điểm quyết định sự phân tầng giá mang tính hệ thống (\textbf{3--6 lần} giữa nhóm lưu trú -- nhà hàng và nhóm bình dân -- vận tải).
+\end{tcolorbox}
 
 % ================================================================
 %         PHẦN 6: KIỂM CHỨNG CHƯƠNG TRÌNH VÀ GIỚI HẠN
@@ -575,28 +573,27 @@ Vế 2 (Nhóm lớn) & Khách sạn/Nhà hàng vs Bình dân & \texttt{HOTEL,RES
 \section{Kiểm chứng chương trình và giới hạn kết quả}
 
 \subsection{Kiểm tra đầu vào, kiểu dữ liệu và xử lý ngoại lệ}
-Chương trình kiểm soát chặt tính đúng đắn ở đầu vào và ranh giới mô-đun theo nguyên tắc phòng thủ sớm (fail-fast) bằng cây ngoại lệ tự định nghĩa:
+Chương trình đã được kiểm soát và đảm bảo tính chính xác:
 \begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
     \item \textbf{Kiểm tra cấu hình (\texttt{CauHinh})}: Chặn mọi đường dẫn rỗng hoặc tuyệt đối qua \texttt{PureWindowsPath} và \texttt{PurePosixPath}, loại trừ kiểu \texttt{bool} khi kiểm tra số nguyên, bắt buộc $dpi \ge 150$, kiểm tra khoảng năm \texttt{min <= max} và \texttt{kieu\_ghep} hợp lệ (\texttt{LoiCauHinhError}).
     \item \textbf{Kiểm tra DataFrame \& khóa (\texttt{NguonDuLieu}, \texttt{BoHopNhat})}: Mỗi bảng đọc lên đều kiểm tra không rỗng (\texttt{df.empty} $\rightarrow$ \texttt{BangRongError}), đủ cột bắt buộc (\texttt{ThieuCotError}), không có cột bắt buộc toàn thiếu (\texttt{CotToanThieuError}), khóa chính phải nguyên dương và không trùng lặp (\texttt{\_chuyen\_khoa\_chinh}), đồng thời khóa ngoại ghép với bảng danh mục phải thỏa \texttt{validate="many\_to\_one"}.
-    \item \textbf{Kiểm tra hàm công khai \& điểm vào (\texttt{chay.py})}: Khâu phân tích kiểm tra chặt kiểu dữ liệu \texttt{assert isinstance(..., NguonDuLieu)} và từ chối danh sách nhóm \texttt{theo} rỗng; \texttt{chay.py} chặn mọi đường dẫn đích ghi đè vào \texttt{data/raw/} và bắt toàn bộ ngoại lệ để in thông báo kèm tên tệp/cột, tuyệt đối không để lộ traceback.
+    \item \textbf{Kiểm tra hàm \& dữ liệu đầu vào (\texttt{chay.py})}: Khâu phân tích kiểm tra chặt kiểu dữ liệu (\texttt{assert isinstance(..., ...)}, danh sách nhóm \texttt{theo} không rỗng); \texttt{chay.py} chặn mọi đường dẫn đích ghi đè vào \texttt{data/raw/} và bắt toàn bộ ngoại lệ để in thông báo kèm tên tệp/cột, tuyệt đối không để lộ traceback.
 \end{itemize}
 
 \subsection{Kiểm thử tự động bằng \texttt{pytest} và tính tái lập}
-Nhóm xây dựng \textbf{77 ca kiểm thử} chạy hoàn toàn ngoại tuyến bằng dữ liệu mẫu dưới $1$~KB trong \texttt{tests/du\_lieu\_mau/} (Menu 354~B, MenuPage 106~B, Dish 182~B, MenuItem 464~B, \texttt{mau\_lam\_sach.csv} 581~B). Chạy lệnh \texttt{pytest -q} đạt \textbf{77/77 ca} trong $16{,}84$~giây (Python $3.13.3$, Windows 11):
+Nhằm bảo đảm mọi mô-đun hoạt động đúng chức năng và tái lập được kết quả, nhóm thực hiện kiểm chứng ở ba cấp độ (chi tiết ở Phụ lục~\ref{sec:app-test}):
 \begin{itemize}[leftmargin=0.65cm, itemsep=1.5pt]
-    \item \textbf{Đủ 3 ca biên bắt buộc bằng \texttt{pytest.raises}}: Bảng rỗng (\texttt{BangRongError}), thiếu cột bắt buộc (\texttt{ThieuCotError}) và cột toàn giá trị thiếu (\texttt{CotToanThieuError}) trên các hàm công khai.
-    \item \textbf{Kiểm thử bất biến \& tính tay}: \texttt{test\_thong\_ke\_lam\_sach\_bat\_bien\_so\_lieu\_tinh\_tay} đối chiếu 4 khóa thống kê trên \texttt{mau\_lam\_sach.csv} tính tay trước, kèm kiểm tra \texttt{lam\_sach(df)} không làm biến đổi \texttt{df} truyền vào và cho kết quả giống nhau khi chạy lặp lại.
-    \item \textbf{Kiểm thử CLI \& tái lập}: Xóa sạch \texttt{data/interim/}, \texttt{data/processed/} và \texttt{ket\_qua/} rồi chạy lại \texttt{python chay.py --giai-doan tat-ca --cau-hinh cau\_hinh.yaml} tạo lại đầy đủ kết quả với mã thoát \texttt{0} ($\approx 79{,}68$~giây) và các con số khớp nhau tuyệt đối giữa hai lần chạy.
+    \item \textbf{Dữ liệu mẫu}: Xây dựng \textbf{112 testcases} chạy hoàn toàn ngoại tuyến bằng bộ dữ liệu mẫu nhỏ trong \texttt{tests/\allowbreak du\_lieu\_mau/} gồm \texttt{Menu.csv} (354~B), \texttt{MenuPage.csv} (106~B), \texttt{Dish.csv} (182~B), \texttt{MenuItem.csv} (464~B) và \texttt{mau\_lam\_sach.csv} (581~B) --- tổng \textbf{1.687~B} ($\approx 1{,}65$~KB $\ll 100$~KB).
+    \item \textbf{Kết quả chạy kiểm thử}: Thực thi \texttt{python -m pytest -q} đạt \textbf{112/112 testcases} (môi trường Python \texttt{3.13.3}, Windows 11).
+    \item \textbf{Tính tái lập trên dữ liệu thật}: Chạy lặp lại lệnh \texttt{python chay.py {-}{-}giai-doan tat-ca {-}{-}cau-hinh cau\_hinh.yaml} trên toàn bộ dữ liệu NYPL cho ra các tệp bảng, biểu đồ và \texttt{tom\_tat.json} giống hệt nhau giữa các lần chạy (mã thoát \texttt{0}).
 \end{itemize}
 
 \subsection{Giới hạn của kết quả và hướng phát triển}
-Bên cạnh những kết quả định lượng thu được, nhóm nhìn nhận 4 giới hạn khách quan của bộ dữ liệu và phạm vi nghiên cứu:
-\begin{enumerate}[leftmargin=0.65cm, itemsep=1.5pt]
-    \item \textbf{Chưa quy đổi sức mua thực (CPI)}: Dữ liệu chỉ phản ánh \textit{giá danh nghĩa (USD)} in trên thực đơn tại thời điểm phát hành; sự tăng giá $7{,}40$ lần qua 100 năm chịu tác động mạnh của lạm phát lịch sử chứ chưa tách riêng giá thực sau lạm phát.
-    \item \textbf{Phân bố cỡ mẫu không đồng đều giữa các thập kỷ}: Thực đơn NYPL tập trung dày ở đầu thế kỷ XX (\texttt{1900s}: 3.837 dòng, \texttt{1910s}: 6.903 dòng Top 10 món) nhưng rất mỏng về cuối thế kỷ (\texttt{1970s}: 15 dòng, \texttt{1980s}: 7 dòng), nên giá trị đỉnh \texttt{1980s} mang tính tham khảo định hướng cao hơn là tổng kết đại diện toàn nước Mỹ.
-    \item \textbf{Khuyết nhãn địa điểm trên quy mô lớn}: Có tới \texttt{64,90\%} dòng thiếu nhãn \texttt{venue} (trong tập USD hợp lệ chỉ còn \texttt{187.408} / \texttt{750.691} dòng có nhãn), và một số nhóm đặc thù như \texttt{RELIG} ($n=59$) hay \texttt{MIL} ($n=75$) có cỡ mẫu nhỏ nên biên độ cực đại 20,83 lần cần được hiểu kèm quy mô mẫu.
-    \item \textbf{Thiếu định lượng khẩu phần và ngoài phạm vi suy luận}: Bộ dữ liệu không ghi trọng lượng món (gram/ml) và chỉ dùng thống kê mô tả đúng phạm vi học phần, chưa thực hiện kiểm định giả thuyết hay quy đổi lạm phát (hướng phát triển tiếp theo: ghép thêm chuỗi chỉ số CPI lịch sử của Cục Thống kê Lao động Hoa Kỳ và cố định tập quán ăn qua thời gian).
+Bên cạnh những kết quả định lượng thu được, nhóm nhìn nhận 3 giới hạn khách quan của bộ dữ liệu và phạm vi nghiên cứu:
+\begin{enumerate}[leftmargin=0.65cm, itemsep=1pt, topsep=1pt]
+    \item \textbf{Chưa quy đổi sức mua thực (CPI)}: Dữ liệu chỉ phản ánh \textit{giá danh nghĩa (USD)} tại thời điểm phát hành; mức tăng $7{,}40$ lần qua 100 năm chịu tác động của lạm phát lịch sử chứ chưa quy đổi về giá cố định.
+    \item \textbf{Phân bố cỡ mẫu không đồng đều giữa các thập kỷ}: Thực đơn NYPL tập trung dày ở đầu thế kỷ XX (\texttt{1900s}: 3.601 dòng, \texttt{1910s}: 6.907 dòng Top 10 món) nhưng rất mỏng về cuối thế kỷ (\texttt{1970s}: 19 dòng, \texttt{1980s}: 7 dòng), nên giá trị đỉnh \texttt{1980s} mang tính định hướng tham khảo.
+    \item \textbf{Khuyết nhãn địa điểm trên quy mô lớn}: Có tới \texttt{64,90\%} dòng thiếu nhãn \texttt{venue} (trong tập USD hợp lệ chỉ còn \texttt{187.578} / \texttt{752.405} dòng có nhãn), và một số nhóm đặc thù như \texttt{RELIG} ($n=59$) hay \texttt{AA}, \texttt{MIL} ($n=75$) có cỡ mẫu nhỏ.
 \end{enumerate}
 
 % ================================================================
@@ -604,25 +601,38 @@ Bên cạnh những kết quả định lượng thu được, nhóm nhìn nhậ
 % ================================================================
 \section{Phân công công việc và lịch sử làm việc}
 
-Nhóm làm việc theo quy trình nhánh tính năng và Pull Request trên GitHub (\texttt{vanphuoc06/\allowbreak Menu---Python-cho-KHDL}). Bảng~\ref{tab:assign} đối chiếu phần công việc đứng tên của từng thành viên và số commit ghi nhận từ lịch sử Git (\texttt{git shortlog -sn --all}, tổng 54 commit, mọi thành viên đều đạt $\ge 10$ commit và rải đều qua các tuần).
+Nhóm làm việc theo quy trình nhánh tính năng và Pull Request trên GitHub (\href{https://github.com/vanphuoc06/ProjectPythonchoKHDL}{\texttt{vanphuoc06/\allowbreak ProjectPythonchoKHDL}}). Bảng~\ref{tab:assign} đối chiếu phần công việc đứng tên của từng thành viên và số commit ghi nhận từ lịch sử Git (\texttt{git shortlog -sn --all}, tổng 80 commit, mọi thành viên đều đạt $\ge 10$ commit).
 
 \begin{table}[H]
 \centering
 \caption{Bảng phân công công việc và số commit theo lịch sử Git (khớp \texttt{PHAN\_CONG.md})}
 \label{tab:assign}
 \scriptsize
-\begin{tabularx}{\textwidth}{|l|l|X|r|}
+\begin{tabularx}{\textwidth}{|l|l|X|c|}
 \hline
 \rowcolor{tblhead}
 \textbf{MSSV} & \textbf{Họ tên} & \textbf{Các mô-đun, lớp và tài liệu phụ trách} & \textbf{Commit} \\
 \hline
-24280110 & Nguyễn Thành Tín & \texttt{cau\_hinh.py} (\texttt{CauHinh}), \texttt{lop\_co\_so.py} (\texttt{NguonDuLieu}, ngoại lệ), \texttt{nap.py} (\texttt{NguonCsvDanhMuc}, \texttt{NguonCsvMonTrenTrang}, \texttt{BoHopNhat}, \texttt{nap\_du\_lieu}), \texttt{chay.py}, \texttt{cau\_hinh.yaml}, \texttt{test\_nap.py}, \texttt{test\_cau\_hinh.py} & 27 \\ \hline
-24280040 & Nguyễn Giao Thiên Phúc & \texttt{lam\_sach.py} (\texttt{BoLamSach}, \texttt{lam\_sach}, \texttt{thong\_ke\_lam\_sach}), \texttt{test\_lam\_sach.py} (kèm kiểm thử bất biến), \texttt{1.0-khao-sat-ban-dau.ipynb}, \texttt{tai\_lieu/tu\_dien\_du\_lieu.md} & 12 \\ \hline
-24280041 & Ngô Văn Phước & \texttt{tai\_du\_lieu.py} (\texttt{BoTaiDuLieu}), \texttt{phan\_tich.py} (\texttt{BoPhanTich}, \texttt{tong\_hop}, \texttt{tra\_loi\_cau\_hoi}), \texttt{bieu\_do.py} (\texttt{BoVeBieuDo}, \texttt{ve\_bieu\_do}), \texttt{\_\_init\_\_.py}, \texttt{test\_phan\_tich.py}, \texttt{test\_bieu\_do.py}, \texttt{test\_tai\_du\_lieu\_va\_tat\_ca.py}, \texttt{README.md}, \texttt{tai\_lieu/BAO\_CAO.pdf} & 15 \\ \hline
+24280110 & Nguyễn Thành Tín & \texttt{cau\_hinh.py}, \texttt{lop\_co\_so.py}, \texttt{nap.py}, \texttt{chay.py}, \texttt{cau\_hinh.yaml}, \texttt{test\_cau\_hinh.py}, \texttt{test\_nap.py}, \texttt{test\_chay.py}, \texttt{test\_tat\_ca.py} & 45 \\ \hline
+24280040 & Nguyễn Giao Thiên Phúc & \texttt{lam\_sach.py} (\texttt{BoLamSach}, \texttt{lam\_sach}, \texttt{thong\_ke\_lam\_sach}), \texttt{test\_lam\_sach.py} (kèm kiểm thử bất biến), \texttt{1.0-khao-sat-ban-dau.ipynb}, \texttt{tu\_dien\_du\_lieu.md} & 17 \\ \hline
+24280041 & Ngô Văn Phước & \texttt{phan\_tich.py} (\texttt{BoPhanTich}, \texttt{tong\_hop}, \texttt{tra\_loi\_cau\_hoi}), \texttt{bieu\_do.py} (\texttt{BoVeBieuDo}, \texttt{ve\_bieu\_do}), \texttt{\_\_init\_\_.py}, \texttt{test\_phan\_tich.py}, \texttt{test\_bieu\_do.py}, \texttt{README.md}, \texttt{BAO\_CAO.pdf} & 18 \\ \hline
 \end{tabularx}
 \end{table}
 
-\vspace{-0.2cm}
+
+
+\subsection*{Tài liệu tham khảo}
+\addcontentsline{toc}{subsection}{Tài liệu tham khảo}
+{\footnotesize
+\begin{enumerate}[label={[\arabic*]}, leftmargin=0.65cm, itemsep=1pt, topsep=2pt]
+    \item NYPL. \textit{What's on the Menu? --- Bản xuất CSV 01/08/2021 (CC0 1.0 Public Domain)}, \href{https://s3.amazonaws.com/menusdata.nypl.org/gzips/2021_08_01_07_01_17_data.tgz}{\texttt{menusdata.nypl.org}}.
+    \item ClickHouse Docs. \textit{NYPL Menus Sample Dataset --- Lược đồ quan hệ 4 bảng dữ liệu thực đơn}.
+    \item TS. Hà Minh Tuấn. \textit{Đề bài \& Phụ lục Hai nguồn dữ liệu --- Đồ án cuối kỳ MTH10605}, ĐH KHTN ĐHQG-HCM, 2026.
+    \item Nhóm 30. \textit{Kho mã nguồn, bộ kiểm thử và kết quả trên GitHub}: \href{https://github.com/vanphuoc06/ProjectPythonchoKHDL}{\texttt{github.com/vanphuoc06/ProjectPythonchoKHDL}}.
+\end{enumerate}
+}
+
+\vspace{-0.15cm}
 \begin{center}
     \textbf{--- HẾT PHẦN NỘI DUNG CHÍNH ---}
 \end{center}
@@ -725,147 +735,134 @@ Bảng~\ref{tab:raw-cols-meaning} mô tả chi tiết từng trường trong 45 
 
 \begin{table}[H]
 \centering
-\caption{Bảng \texttt{b1\_gia\_theo\_thap\_ky.csv}: Giá món phổ biến theo 11 thập kỷ (USD)}
+\caption{Bảng \texttt{b1\_gia\_theo\_thap\_ky.csv}: Giá món phổ biến theo 11 thập kỷ (Dollars)}
 \label{tab:b1}
 \footnotesize
-\begin{tabular}{|c|r|r|r|r|r|r|r|}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
 \hline
 \rowcolor{tblhead}
 \textbf{Thập kỷ} & \textbf{Số lượng ($n$)} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{Độ lệch chuẩn} & \textbf{$Q_{25}$} & \textbf{$Q_{75}$} & \textbf{Chỉ số tăng} \\
 \hline
-1880 & 41 & 0,25 & 0,3110 & 0,2014 & 0,20 & 0,500 & 1,0 \\ \hline
-1890 & 242 & 0,25 & 0,5283 & 1,5217 & 0,15 & 0,400 & 1,0 \\ \hline
-1900 & 3.837 & 0,25 & 0,4423 & 2,3829 & 0,15 & 0,400 & 1,0 \\ \hline
-1910 & 6.903 & 0,30 & 0,5078 & 1,9855 & 0,20 & 0,400 & 1,2 \\ \hline
-1920 & 111 & 0,35 & 0,4477 & 0,3435 & 0,25 & 0,450 & 1,4 \\ \hline
-1930 & 1.576 & 0,45 & 0,7234 & 0,9127 & 0,30 & 1,350 & 1,8 \\ \hline
-1940 & 779 & 0,40 & 0,7360 & 0,6665 & 0,25 & 1,100 & 1,6 \\ \hline
-1950 & 363 & 0,75 & 1,1702 & 1,0869 & 0,35 & 1,750 & 3,0 \\ \hline
-1960 & 131 & 0,95 & 1,3538 & 1,1977 & 0,50 & 1,950 & 3,8 \\ \hline
-1970 & 15 & 1,50 & 2,6333 & 2,5678 & 0,90 & 3,875 & 6,0 \\ \hline
-1980 & 7 & 1,85 & 2,8000 & 2,5796 & 1,30 & 3,175 & 7,4 \\ \hline
+1880 & 39 & 0,25 & 0,3282 & 0,1966 & 0,2500 & 0,500 & 1,0 \\ \hline
+1890 & 224 & 0,25 & 0,5141 & 1,4454 & 0,2000 & 0,400 & 1,0 \\ \hline
+1900 & 3.601 & 0,25 & 0,4312 & 2,3368 & 0,1500 & 0,400 & 1,0 \\ \hline
+1910 & 6.907 & 0,30 & 0,5054 & 1,9282 & 0,2000 & 0,400 & 1,2 \\ \hline
+1920 & 112 & 0,35 & 0,4554 & 0,3397 & 0,2500 & 0,450 & 1,4 \\ \hline
+1930 & 1.735 & 0,40 & 0,6871 & 0,8775 & 0,3000 & 1,300 & 1,6 \\ \hline
+1940 & 866 & 0,35 & 0,6917 & 0,6471 & 0,2500 & 1,000 & 1,4 \\ \hline
+1950 & 413 & 0,70 & 1,0856 & 1,0486 & 0,3500 & 1,500 & 2,8 \\ \hline
+1960 & 150 & 0,90 & 1,2800 & 1,1507 & 0,4625 & 1,825 & 3,6 \\ \hline
+1970 & 19 & 1,50 & 2,3289 & 2,3756 & 0,7000 & 2,475 & 6,0 \\ \hline
+1980 & 7 & 1,85 & 2,8143 & 2,5672 & 1,3500 & 3,175 & 7,4 \\ \hline
 \end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Bảng \texttt{b3\_top\_mon\_pho\_bien.csv}: Thống kê giá Top 10 món ăn phổ biến nhất (USD)}
+\caption{Bảng \texttt{b3\_top\_mon\_pho\_bien.csv}: Thống kê giá Top 10 món ăn phổ biến nhất (Dollars)}
 \label{tab:b3}
 \footnotesize
-\begin{tabularx}{\textwidth}{|X|r|r|r|r|r|r|}
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
 \rowcolor{tblhead}
 \textbf{Tên món ăn (\texttt{dish\_name})} & \textbf{Số lượng ($n$)} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{Độ lệch chuẩn} & \textbf{$Q_{25}$} & \textbf{$Q_{75}$} \\
 \hline
-\texttt{Celery} & 1.908 & 0,30 & 0,4559 & 2,2363 & 0,25 & 0,35 \\ \hline
-\texttt{Chicken salad} & 1.800 & 0,75 & 0,9698 & 1,8119 & 0,50 & 1,25 \\ \hline
+\texttt{Celery} & 1.913 & 0,30 & 0,4551 & 2,2334 & 0,25 & 0,35 \\ \hline
+\texttt{Chicken salad} & 1.800 & 0,75 & 0,9562 & 1,7211 & 0,50 & 1,25 \\ \hline
 \texttt{Lobster salad} & 1.577 & 0,90 & 1,1533 & 1,9329 & 0,60 & 1,40 \\ \hline
-\texttt{Vanilla ice cream} & 1.443 & 0,25 & 0,4321 & 2,0096 & 0,20 & 0,30 \\ \hline
+\texttt{Vanilla ice cream} & 1.461 & 0,25 & 0,4299 & 1,9973 & 0,20 & 0,30 \\ \hline
 \texttt{Lettuce Salad} & 1.303 & 0,30 & 0,3665 & 1,3114 & 0,25 & 0,30 \\ \hline
-\texttt{Olives} & 1.214 & 0,25 & 0,3768 & 1,9204 & 0,15 & 0,25 \\ \hline
-\texttt{Lima beans} & 1.209 & 0,25 & 0,3989 & 1,0566 & 0,20 & 0,50 \\ \hline
-\texttt{GREEN PEAS} & 1.205 & 0,25 & 0,5356 & 3,1350 & 0,15 & 0,40 \\ \hline
-\texttt{Stewed prunes} & 1.185 & 0,15 & 0,2208 & 0,9000 & 0,05 & 0,20 \\ \hline
-\texttt{Stewed tomatoes} & 1.161 & 0,20 & 0,3318 & 1,6607 & 0,10 & 0,25 \\ \hline
-\end{tabularx}
+\texttt{Olives} & 1.223 & 0,25 & 0,3750 & 1,9134 & 0,15 & 0,25 \\ \hline
+\texttt{Lima beans} & 1.210 & 0,25 & 0,3989 & 1,0562 & 0,20 & 0,50 \\ \hline
+\texttt{GREEN PEAS} & 1.206 & 0,25 & 0,5357 & 3,1337 & 0,15 & 0,40 \\ \hline
+\texttt{Stewed prunes} & 1.205 & 0,15 & 0,2194 & 0,8926 & 0,05 & 0,20 \\ \hline
+\texttt{Chocolate Ice Cream} & 1.175 & 0,25 & 0,2979 & 0,2211 & 0,20 & 0,35 \\ \hline
+\end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{Bảng \texttt{b2\_gia\_theo\_venue.csv}: 21 loại địa điểm có $n \ge 30$ (USD)}
+\caption{Bảng \texttt{b2\_gia\_theo\_venue.csv}: 21 loại địa điểm có $n \ge 30$ (Dollars)}
 \label{tab:b2}
 \footnotesize
-\begin{tabularx}{\textwidth}{|X|r|r|r|r|r|r|}
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
 \rowcolor{tblhead}
 \textbf{Loại địa điểm (\texttt{venue})} & \textbf{Số lượng ($n$)} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{Độ lệch chuẩn} & \textbf{$Q_{25}$} & \textbf{$Q_{75}$} \\
 \hline
-\texttt{RELIG} & 59 & 2,50 & 2,8898 & 1,1412 & 2,000 & 4,0000 \\ \hline
-\texttt{PATR} & 41 & 1,75 & 2,2915 & 1,5670 & 0,750 & 4,0000 \\ \hline
-\texttt{HOTEL,RESTAURANT} & 3.602 & 1,10 & 2,3584 & 7,1103 & 0,800 & 2,9000 \\ \hline
-\texttt{HOTEL} & 1.959 & 1,05 & 1,8543 & 7,7415 & 0,850 & 1,5500 \\ \hline
-\texttt{RESTAURANT} & 6.636 & 0,90 & 1,7715 & 2,8294 & 0,500 & 2,2500 \\ \hline
-\texttt{RESTAURANT,LUNCH ROOM,COFFEE SHOP} & 55 & 0,70 & 0,7864 & 0,6230 & 0,250 & 1,2000 \\ \hline
-\texttt{SOCIAL} & 455 & 0,50 & 1,0934 & 1,7243 & 0,250 & 1,2500 \\ \hline
-\texttt{EDUC} & 176 & 0,40 & 1,6889 & 4,3613 & 0,200 & 2,5000 \\ \hline
-\texttt{CLUB} & 59 & 0,35 & 1,2712 & 6,4594 & 0,275 & 0,4000 \\ \hline
-\texttt{SOC} & 3.794 & 0,30 & 0,5862 & 0,8012 & 0,200 & 0,5000 \\ \hline
-\texttt{RAILROAD} & 6.500 & 0,30 & 0,4231 & 1,1777 & 0,200 & 0,4500 \\ \hline
-\texttt{COMMERCIAL} & 158.516 & 0,30 & 0,7975 & 8,8801 & 0,200 & 0,5000 \\ \hline
-\texttt{POL} & 44 & 0,30 & 0,7812 & 1,0066 & 0,250 & 0,7375 \\ \hline
-\texttt{PROF} & 511 & 0,25 & 0,8272 & 4,5696 & 0,150 & 0,5000 \\ \hline
-\texttt{GOVT} & 648 & 0,25 & 0,4059 & 0,4126 & 0,120 & 0,5000 \\ \hline
-\texttt{NAV} & 3.008 & 0,25 & 0,5718 & 1,9142 & 0,120 & 0,6000 \\ \hline
-\texttt{OTHER (PRIVATE CLUB} & 271 & 0,25 & 0,4721 & 2,4405 & 0,200 & 0,3500 \\ \hline
-\texttt{OTHER (SOC} & 210 & 0,20 & 0,2771 & 0,2712 & 0,150 & 0,3000 \\ \hline
-\texttt{STEAMSHIP} & 634 & 0,18 & 0,4363 & 0,4599 & 0,120 & 0,6500 \\ \hline
-\texttt{AA} & 75 & 0,12 & 0,4372 & 0,4978 & 0,120 & 0,6250 \\ \hline
-\texttt{MIL} & 75 & 0,12 & 0,4029 & 0,4218 & 0,120 & 0,5750 \\ \hline
+\texttt{RELIG} & 59 & 2,50 & 2,8898 & 1,1412 & 2,00 & 4,0000 \\ \hline
+\texttt{PATR} & 41 & 1,75 & 2,2915 & 1,5670 & 0,75 & 4,0000 \\ \hline
+\texttt{HOTEL,RESTAURANT} & 3.604 & 1,10 & 2,3576 & 7,1084 & 0,80 & 2,9000 \\ \hline
+\texttt{HOTEL} & 1.962 & 1,05 & 1,8525 & 7,7357 & 0,85 & 1,5500 \\ \hline
+\texttt{RESTAURANT} & 6.668 & 0,90 & 1,7670 & 2,8239 & 0,50 & 2,2500 \\ \hline
+\texttt{RESTAURANT,LUNCH ROOM,COFFEE SHOP} & 55 & 0,70 & 0,7864 & 0,6230 & 0,25 & 1,2000 \\ \hline
+\texttt{SOCIAL} & 455 & 0,50 & 1,0934 & 1,7243 & 0,25 & 1,2500 \\ \hline
+\texttt{EDUC} & 176 & 0,40 & 1,6889 & 4,3613 & 0,20 & 2,5000 \\ \hline
+\texttt{CLUB} & 61 & 0,35 & 1,2344 & 6,3540 & 0,25 & 0,4000 \\ \hline
+\texttt{COMMERCIAL} & 158.564 & 0,30 & 0,7963 & 8,8762 & 0,20 & 0,5000 \\ \hline
+\texttt{POL} & 44 & 0,30 & 0,7812 & 1,0066 & 0,25 & 0,7375 \\ \hline
+\texttt{RAILROAD} & 6.583 & 0,30 & 0,4214 & 1,1704 & 0,20 & 0,4500 \\ \hline
+\texttt{SOC} & 3.794 & 0,30 & 0,5861 & 0,8012 & 0,20 & 0,5000 \\ \hline
+\texttt{GOVT} & 648 & 0,25 & 0,4059 & 0,4126 & 0,12 & 0,5000 \\ \hline
+\texttt{NAV} & 3.008 & 0,25 & 0,5718 & 1,9142 & 0,12 & 0,6000 \\ \hline
+\texttt{OTHER (PRIVATE CLUB)} & 271 & 0,25 & 0,4721 & 2,4405 & 0,20 & 0,3500 \\ \hline
+\texttt{PROF} & 511 & 0,25 & 0,8272 & 4,5696 & 0,15 & 0,5000 \\ \hline
+\texttt{OTHER (SOC)} & 210 & 0,20 & 0,2771 & 0,2712 & 0,15 & 0,3000 \\ \hline
+\texttt{STEAMSHIP} & 634 & 0,18 & 0,4363 & 0,4599 & 0,12 & 0,6500 \\ \hline
+\texttt{AA} & 75 & 0,12 & 0,4372 & 0,4978 & 0,12 & 0,6250 \\ \hline
+\texttt{MIL} & 75 & 0,12 & 0,4029 & 0,4218 & 0,12 & 0,5750 \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Phụ lục: Kiểm thử và cách tái lập kết quả}
+\label{sec:app-test}
+
+\subsection{Phạm vi 112 testcases}
+Toàn bộ 7 tệp kiểm thử chạy bằng lệnh \texttt{python -m pytest -q} trên 5 tệp dữ liệu mẫu trong \texttt{tests/du\_lieu\_mau/} (tổng \textbf{1.687~B} $\approx 1{,}65$~KB $\ll 100$~KB: \texttt{Menu.csv} 354~B, \texttt{MenuPage.csv} 106~B, \texttt{Dish.csv} 182~B, \texttt{MenuItem.csv} 464~B, \texttt{mau\_lam\_sach.csv} 581~B), không phụ thuộc thư mục \texttt{data/} hay kết nối mạng (kết quả thực tế: \textbf{112/112 testcases đạt}).
+
+\begin{table}[H]
+\centering
+\caption{Phân bố 112 testcases theo từng tệp trong thư mục \texttt{tests/}}
+\label{tab:test-scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+\rowcolor{tblhead}
+\textbf{Tệp kiểm thử} & \textbf{Số testcase} & \textbf{Phạm vi kiểm tra chính} \\
+\hline
+\texttt{tests/test\_cau\_hinh.py} & 46 & Đọc YAML, đường dẫn tương đối Windows/POSIX, kiểm tra miền giá trị và ngoại lệ cấu hình. \\ \hline
+\texttt{tests/test\_nap.py} & 12 & \texttt{nap\_du\_lieu}, \texttt{BoHopNhat} (\texttt{left}/\texttt{inner}), trùng khóa chính, 3 testcase biên bắt buộc. \\ \hline
+\texttt{tests/test\_lam\_sach.py} & 19 & \texttt{lam\_sach}, bất biến bảng đầu vào, tính lũy đẳng, đếm 4 nhóm khuyết tật tính tay trên \texttt{mau\_lam\_sach.csv}. \\ \hline
+\texttt{tests/test\_phan\_tich.py} & 17 & \texttt{tong\_hop}, \texttt{tra\_loi\_cau\_hoi}, \texttt{BoPhanTich}, testcase biên bảng rỗng/thiếu cột/toàn thiếu. \\ \hline
+\texttt{tests/test\_bieu\_do.py} & 5 & \texttt{ve\_bieu\_do}, xuất 5 tệp PNG ($\ge 150$~dpi) và testcase biên đầu vào không hợp lệ. \\ \hline
+\texttt{tests/test\_chay.py} & 12 & Giao diện CLI \texttt{chay.py}, chặn ghi đè \texttt{data/raw/}, không lộ traceback ra màn hình. \\ \hline
+\texttt{tests/test\_tat\_ca.py} & 1 & Chạy khép kín luồng \texttt{--giai-doan tat-ca} trên dữ liệu mẫu và kiểm tra \texttt{tom\_tat.json}. \\ \hline
+\rowcolor{tblhead}
+\textbf{Tổng cộng} & \textbf{112} & \textbf{Kiểm tra đầy đủ kể cả các trường hợp biên.} \\ \hline
 \end{tabularx}
 \end{table}
 
-\section{Phụ lục: Mã nguồn minh họa thiết kế lớp và giao diện công khai}
+\subsection{Tái lập kết quả trên bộ dữ liệu NYPL đầy đủ}
+Sau khi kích hoạt môi trường ảo và cài đủ các gói theo \texttt{requirements.txt}, chạy lệnh \texttt{python chay.py {-}{-}giai-doan tat-ca {-}{-}cau-hinh cau\_hinh.yaml} để tạo lại toàn bộ các đầu ra đối chiếu ở Bảng~\ref{tab:reproduce}.
 
-\subsection{Lớp trừu tượng \texttt{NguonDuLieu(ABC)} và hợp nhất đa nguồn \texttt{BoHopNhat}}
-\begin{lstlisting}[language=Python, caption={Lớp trừu tượng NguonDuLieu và kiểm tra quan hệ nhiều--một trong BoHopNhat}]
-class NguonDuLieu(ABC):
-    def __init__(self, duong_dan: str | Path,
-                 cot_bat_buoc: Iterable[str] | None = None,
-                 ma_hoa: str = "utf-8") -> None:
-        self._duong_dan = Path(str(duong_dan).strip())
-        self._cot_bat_buoc = tuple(cot_bat_buoc) if cot_bat_buoc else ()
-        self._ma_hoa = ma_hoa
+\begin{table}[H]
+\centering
+\caption{Bảng đối chiếu các đầu ra sinh ra khi chạy lại toàn bộ pipeline}
+\label{tab:reproduce}
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\rowcolor{tblhead}
+\textbf{Đầu ra} & \textbf{Nội dung đối chiếu với báo cáo} \\
+\hline
+\texttt{data/interim/nypl\_hop\_nhat.csv} & Bảng hợp nhất trung gian gồm 1.334.792 dòng và 19 cột (khớp Phần 4.1). \\ \hline
+\texttt{data/processed/nypl\_sach.csv} & Bảng sạch gồm 1.314.706 dòng và 19 cột sau khi xử lý 4 nhóm khuyết tật (Bảng~\ref{tab:clean-diff}). \\ \hline
+\texttt{ket\_qua/bang/b1..b4.csv} & 4 bảng CSV tổng hợp theo thập kỷ, \texttt{venue}, Top 10 món và bảng chéo (Phụ lục B). \\ \hline
+\texttt{ket\_qua/hinh/h1..h5.png} & 5 biểu đồ PNG độ phân giải 150~dpi minh họa ở Phần 5. \\ \hline
+\texttt{ket\_qua/tom\_tat.json} & Tệp JSON UTF-8 đồng bộ số liệu sạch, 4 khóa làm sạch, kết quả hai vế và \texttt{seed=20262}. \\ \hline
+\end{tabularx}
+\end{table}
 
-    @abstractmethod
-    def doc(self) -> pd.DataFrame: ...
 
-    @staticmethod
-    def kiem_tra_cot_toan_thieu(df: pd.DataFrame, danh_sach_cot: Iterable[str],
-                                 tep: str | Path | None = None) -> None:
-        for cot in danh_sach_cot:
-            if cot not in df.columns:
-                raise ThieuCotError("Khong tim thay cot.", tep=tep, cot=cot)
-            if df[cot].isna().all():
-                raise CotToanThieuError("Cot toan gia tri thieu.", tep=tep, cot=cot)
-
-# Trong BoHopNhat._ghep_mot_buoc():
-ket_qua = pd.merge(
-    goc, phai, on=khoa, how="left", indicator=True, validate="many_to_one"
-)
-so_khong_khop = int((ket_qua["_merge"] == "left_only").sum())
-\end{lstlisting}
-
-\subsection{Quy trình làm sạch bất biến và tính toán vector hóa NumPy}
-\begin{lstlisting}[language=Python, caption={Pipeline 5 bước trong BoLamSach.chay() và thống kê NumPy trong BoPhanTich}]
-# Trong BoLamSach.chay(): sao chep sau (deep=True) de khong sua df dau vao
-self._b1_chuan_chuoi()
-self._b2_ep_kieu_va_mien()
-self._b3_doi_cap()
-self._b4_chuan_hoa_danh_muc()
-self._b5_bo_trung()
-
-# Trong BoPhanTich.tinh_thong_ke_vector(gia: np.ndarray):
-q25, trung_vi, q75 = np.percentile(gia, [25, 50, 75])
-return {
-    "so_luong": int(gia.size),
-    "gia_trung_vi": round(float(trung_vi), 4),
-    "gia_trung_binh": round(float(np.mean(gia)), 4),
-    "do_lech_chuan": round(float(np.std(gia, ddof=1 if gia.size > 1 else 0)), 4),
-    "q25": round(float(q25), 4), "q75": round(float(q75), 4),
-}
-\end{lstlisting}
-
-\subsection{Giao diện công khai 6 hàm trong \texttt{\_\_init\_\_.py}}
-\begin{lstlisting}[language=Python, caption={Sáu hàm vỏ mỏng bắt buộc theo Mục 5.2 của đề bài}]
-from .bieu_do import ve_bieu_do
-from .lam_sach import lam_sach, thong_ke_lam_sach
-from .nap import nap_du_lieu
-from .phan_tich import tong_hop, tra_loi_cau_hoi
-
-__all__ = [
-    "nap_du_lieu", "lam_sach", "thong_ke_lam_sach",
-    "tong_hop", "tra_loi_cau_hoi", "ve_bieu_do",
-]
-\end{lstlisting}
 
 \end{document}
