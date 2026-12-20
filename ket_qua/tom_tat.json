@@ -1,0 +1,72 @@
+{
+  "nhom": "30",
+  "thanh_vien": [
+    "24280110",
+    "24280040",
+    "24280041"
+  ],
+  "cau_hoi": "Trong cac thuc don tinh bang USD (Dollars) giai doan 1880-1980, gia trung vi cac mon an pho bien bien dong theo thap ky nhu the nao va chenh lech bao nhieu lan giua cac loai dia diem (venue)?",
+  "nguon_du_lieu": [
+    {
+      "ten": "menu",
+      "loai": "csv",
+      "duong_dan": "data/raw/Menu.csv"
+    },
+    {
+      "ten": "menu_page",
+      "loai": "csv",
+      "duong_dan": "data/raw/MenuPage.csv"
+    },
+    {
+      "ten": "dish",
+      "loai": "csv",
+      "duong_dan": "data/raw/Dish.csv"
+    },
+    {
+      "ten": "menu_item",
+      "loai": "csv",
+      "duong_dan": "data/raw/MenuItem.csv"
+    }
+  ],
+  "so_dong_tho": 1334792,
+  "so_dong_sach": 1314706,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 5280690,
+    "ban_ghi_trung": 20086,
+    "kieu_sai": 208620,
+    "danh_muc_chuan_hoa": 361508
+  },
+  "ket_qua": {
+    "so_dong_usd_hop_le": 752405,
+    "so_mon_pho_bien": 10,
+    "mon_pho_bien_nhat": "Celery",
+    "thap_ky_dau": 1880,
+    "gia_trung_vi_thap_ky_dau_usd": 0.25,
+    "thap_ky_cuoi": 1980,
+    "gia_trung_vi_thap_ky_cuoi_usd": 1.85,
+    "ty_le_tang_gia_theo_thap_ky": 7.4,
+    "thap_ky_gia_cao_nhat": 1980,
+    "gia_trung_vi_thap_ky_cao_nhat_usd": 1.85,
+    "venue_cao_nhat": "RELIG",
+    "gia_trung_vi_venue_cao_nhat_usd": 2.5,
+    "venue_thap_nhat": "AA | MIL",
+    "gia_trung_vi_venue_thap_nhat_usd": 0.12,
+    "ty_so_venue_cao_tren_thap": 20.83
+  },
+  "hinh": [
+    "ket_qua/hinh/h1_gia_trung_vi_theo_thap_ky.png",
+    "ket_qua/hinh/h2_gia_theo_venue.png",
+    "ket_qua/hinh/h3_top_mon_pho_bien.png",
+    "ket_qua/hinh/h4_gia_theo_thap_ky_tung_venue.png",
+    "ket_qua/hinh/h5_phan_bo_gia_theo_venue.png"
+  ],
+  "bang": [
+    "ket_qua/bang/b1_gia_theo_thap_ky.csv",
+    "ket_qua/bang/b2_gia_theo_venue.csv",
+    "ket_qua/bang/b3_top_mon_pho_bien.csv",
+    "ket_qua/bang/b4_thap_ky_va_venue.csv"
+  ],
+  "seed": 20262,
+  "phien_ban_python": "3.13.3",
+  "thoi_gian_chay_giay": 94.82
+}

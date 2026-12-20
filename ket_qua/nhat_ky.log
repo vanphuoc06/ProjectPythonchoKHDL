@@ -1,0 +1,28 @@
+2026-12-20 07:06:28,688 INFO nhom30_thuc_don_nypl: Bat dau giai doan nap: thu_muc_raw=data/raw
+2026-12-20 07:06:31,224 INFO nhom30_thuc_don_nypl.nap: Ghep MenuPage theo 'menu_page_id' (left): vao=1334792, ra=1334792, khong_khop=0
+2026-12-20 07:06:31,431 INFO nhom30_thuc_don_nypl.nap: Ghep Menu theo 'menu_id' (left): vao=1334792, ra=1334792, khong_khop=5373
+2026-12-20 07:06:31,693 INFO nhom30_thuc_don_nypl.nap: Ghep Dish theo 'dish_id' (left): vao=1334792, ra=1334792, khong_khop=244
+2026-12-20 07:06:36,890 INFO nhom30_thuc_don_nypl: Ket thuc giai doan nap: vao=1334792, ra=1334792, bi_loai=0, tep_ra=data/interim/nypl_hop_nhat.csv
+2026-12-20 07:06:36,938 INFO nhom30_thuc_don_nypl: Bat dau giai doan lam-sach: tep_vao=data/interim/nypl_hop_nhat.csv
+2026-12-20 07:06:56,501 INFO nhom30_thuc_don_nypl.lam_sach: Lam sach: vao=1334792, ra=1314706, bi_loai=20086 (ban ghi trung theo menu_page_id, dish_id)
+2026-12-20 07:07:53,683 INFO nhom30_thuc_don_nypl: Thong ke lam sach: {"gia_tri_thieu": 5280690, "ban_ghi_trung": 20086, "kieu_sai": 208620, "danh_muc_chuan_hoa": 361508}
+2026-12-20 07:07:53,683 INFO nhom30_thuc_don_nypl: Chi tiet truoc/sau: {"gia_tri_thieu": {"truoc": 5280690, "sau": 5395380}, "ban_ghi_trung": {"truoc": 20086, "sau": 0}, "kieu_sai": {"truoc": 208620, "sau": 0}, "danh_muc_chuan_hoa": {"truoc": 361508, "sau": 0}}
+2026-12-20 07:07:53,683 INFO nhom30_thuc_don_nypl: Ket thuc giai doan lam-sach: vao=1334792, ra=1314706, tep_ra=data/processed/nypl_sach.csv
+2026-12-20 07:07:53,786 INFO nhom30_thuc_don_nypl: Bat dau giai doan phan-tich: tep_vao=data/processed/nypl_sach.csv
+2026-12-20 07:07:57,263 INFO nhom30_thuc_don_nypl.phan_tich: Loc du lieu muc tieu (yeu_cau_venue=False, tien_te=Dollars, giai_doan=1880-1980, gia>0): vao=1314706, ra=752405, tong_loai=562301 [tien_te=460418, ngay=43711, gia=58170, ten_mon=2, venue=0]
+2026-12-20 07:07:58,131 INFO nhom30_thuc_don_nypl.phan_tich: Loc rieng cho venue: vao=752405, ra=187578, bi_loai_thieu_venue=564827
+2026-12-20 07:07:58,229 INFO nhom30_thuc_don_nypl.phan_tich: Loc nhom venue theo nguong >= 30: tong_nhom=26, dat_nguong=21, loai_nhom=5, dong_duoi_nguong=80
+2026-12-20 07:07:58,713 INFO nhom30_thuc_don_nypl.phan_tich: Phan tich xong: 752405 dong (Dollars), 1880->1980 (x7.40), cao=RELIG (2.50 Dollars), thap=AA | MIL (0.12 Dollars), chenh_lech=x20.83
+2026-12-20 07:08:00,339 INFO nhom30_thuc_don_nypl.phan_tich: Da ghi bang tong hop 'ket_qua/bang/b1_gia_theo_thap_ky.csv' (11 dong).
+2026-12-20 07:08:00,341 INFO nhom30_thuc_don_nypl.phan_tich: Da ghi bang tong hop 'ket_qua/bang/b2_gia_theo_venue.csv' (21 dong).
+2026-12-20 07:08:00,344 INFO nhom30_thuc_don_nypl.phan_tich: Da ghi bang tong hop 'ket_qua/bang/b3_top_mon_pho_bien.csv' (10 dong).
+2026-12-20 07:08:00,346 INFO nhom30_thuc_don_nypl.phan_tich: Da ghi bang tong hop 'ket_qua/bang/b4_thap_ky_va_venue.csv' (11 dong).
+2026-12-20 07:08:00,367 INFO nhom30_thuc_don_nypl: Ket thuc giai doan phan-tich: vao=1314706, ra=752405, bi_loai=562301, so_bang=4
+2026-12-20 07:08:00,406 INFO nhom30_thuc_don_nypl: Bat dau giai doan bieu-do: tep_vao=data/processed/nypl_sach.csv
+2026-12-20 07:08:02,549 INFO nhom30_thuc_don_nypl.bieu_do: Da xuat bieu do 'ket_qua/hinh/h1_gia_trung_vi_theo_thap_ky.png' (dpi=150).
+2026-12-20 07:08:02,793 INFO nhom30_thuc_don_nypl.bieu_do: Da xuat bieu do 'ket_qua/hinh/h2_gia_theo_venue.png' (dpi=150).
+2026-12-20 07:08:03,023 INFO nhom30_thuc_don_nypl.bieu_do: Da xuat bieu do 'ket_qua/hinh/h3_top_mon_pho_bien.png' (dpi=150).
+2026-12-20 07:08:03,190 INFO nhom30_thuc_don_nypl.bieu_do: Da xuat bieu do 'ket_qua/hinh/h4_gia_theo_thap_ky_tung_venue.png' (dpi=150).
+2026-12-20 07:08:03,470 INFO nhom30_thuc_don_nypl.bieu_do: Da xuat bieu do 'ket_qua/hinh/h5_phan_bo_gia_theo_venue.png' (dpi=150).
+2026-12-20 07:08:03,489 INFO nhom30_thuc_don_nypl: Ket thuc giai doan bieu-do: vao=1314706, so_hinh=5, thu_muc=ket_qua/hinh
+2026-12-20 07:08:03,491 INFO nhom30_thuc_don_nypl: Da ghi tep tom tat 'ket_qua/tom_tat.json'.

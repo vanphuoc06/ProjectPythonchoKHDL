@@ -344,7 +344,7 @@ class BoVeBieuDo:
         ]
         ax.legend(handles=chu_giai, loc="lower right", frameon=True)
         ax.set_xlim(left=0)
-        ax.set_xlabel(f"Giá món ăn ({self._tien_te}, ẩn ngoại lai cực đoan khi hiển thị)")
+        ax.set_xlabel(f"Giá món ăn ({self._tien_te})")
         ax.set_ylabel("Loại địa điểm (venue)")
         ax.set_title(f"Phân bố giá món ăn theo các loại địa điểm chính ({self._tien_te})")
         ax.grid(True, axis="x", linestyle="--", alpha=0.4)
